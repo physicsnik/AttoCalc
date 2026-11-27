@@ -40,6 +40,7 @@ fun NumberField(
     onChange: (String) -> Unit,
     suffix: String,
     modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Text,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -50,7 +51,7 @@ fun NumberField(
             value = value,
             onValueChange = onChange,
             label = { Text(label) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             singleLine = true,
             modifier = Modifier.weight(1f)
         )

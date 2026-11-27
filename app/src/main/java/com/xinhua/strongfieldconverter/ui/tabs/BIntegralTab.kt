@@ -90,8 +90,8 @@ fun BIntegralTab() {
         NumberField("Pulse energy (optional)", pulseEnergyInput, { pulseEnergyInput = it }, "µJ")
         NumberField("Pulse duration (optional)", pulseDurationInput, { pulseDurationInput = it }, "fs")
 
-        if (wl == null || i0 == null || thick == null || n0Val == null || n2Cm2WVal == null || wl <= 0 || i0 <= 0 || thick <= 0 || n0Val <= 0 || n2Cm2WVal <= 0) {
-            Text("Enter positive numerical values for laser and material parameters.", color = MaterialTheme.colorScheme.error)
+        if (wl == null || i0 == null || thick == null || n0Val == null || n2Cm2WVal == null || wl <= 0 || i0 <= 0 || thick <= 0 || n0Val <= 0 || n2Cm2WVal == 0.0) {
+            Text("Enter valid positive values for laser & medium parameters (n₂ ≠ 0).", color = MaterialTheme.colorScheme.error)
         } else {
             val res = StrongFieldPhysics.calculateBIntegral(wl, i0, thick, n0Val, n2Cm2WVal, energy, duration)
 
