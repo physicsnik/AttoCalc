@@ -156,12 +156,13 @@ object StrongFieldPhysics {
         wavelengthNm: Double,
         pulseEnergyUj: Double,
         pulseDurationFs: Double,
-        waistRadiusUm: Double,
+        beamDiameterFwhmUm: Double,
     ): GaussianBeamResult {
         val wlNm = requirePositive(wavelengthNm)
         val energyJ = requirePositive(pulseEnergyUj) * 1e-6
         val durationS = requirePositive(pulseDurationFs) * 1e-15
-        val waistUm = requirePositive(waistRadiusUm)
+        val fwhmUm = requirePositive(beamDiameterFwhmUm)
+        val waistUm = fwhmUm / 1.17741002
         val waistCm = waistUm * 1e-4
         val wavelengthUm = wlNm / 1000.0
 

@@ -53,7 +53,7 @@ class StrongFieldPhysicsTest {
             wavelengthNm = 800.0,
             pulseEnergyUj = 1000.0,
             pulseDurationFs = 30.0,
-            waistRadiusUm = 50.0,
+            beamDiameterFwhmUm = 50.0 * 1.17741002,
         )
         assertTrue(peakIntensityWcm2 > 1e14)
         assertEquals(9.817, rayleighLengthUm, 1e-2)
