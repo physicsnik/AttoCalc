@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
+import com.xinhua.strongfieldconverter.ui.components.FormulaCard
+import com.xinhua.strongfieldconverter.ui.components.LaserPresetRow
 import com.xinhua.strongfieldconverter.ui.components.NumberField
 import com.xinhua.strongfieldconverter.ui.components.ResultsCard
 import com.xinhua.strongfieldconverter.ui.components.format
@@ -36,6 +38,8 @@ fun BeamFocusTab() {
     ) {
         Text("Gaussian beam and laser focus", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("Calculate peak intensity, Rayleigh range, quiver radius, and field strength at focus.")
+
+        LaserPresetRow(currentWavelength = wavelength, onSelectWavelength = { wavelength = it })
 
         NumberField("Wavelength", wavelength, { wavelength = it }, "nm")
         NumberField("Pulse energy", pulseEnergyUj, { pulseEnergyUj = it }, "µJ")
@@ -66,9 +70,15 @@ fun BeamFocusTab() {
             )
         }
         HorizontalDivider()
-        Text(
-            "Note: w₀ is the 1/e² intensity waist radius (I(w₀) = I₀/e²). Spot FWHM = 1.177 w₀. Formulas: z_R = π w₀² / λ (in mm); I₀ = 2 P_peak / (π w₀²).",
-            style = MaterialTheme.typography.bodySmall
+
+        FormulaCard(
+            formulas = listOf(
+                "Peak intensity I₀" to "2 P_peak / (π w₀²)",
+                "Rayleigh length z_R" to "π w₀² / λ₀",
+                "Depth of focus" to "2 z_R",
+                "Quiver amplitude x₀" to "e E₀ / (m ω²)",
+                "Vector potential a₀" to "e E₀ / (m c ω)"
+            )
         )
     }
 }

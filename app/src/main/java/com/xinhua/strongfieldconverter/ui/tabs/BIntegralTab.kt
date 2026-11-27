@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
+import com.xinhua.strongfieldconverter.ui.components.FormulaCard
+import com.xinhua.strongfieldconverter.ui.components.LaserPresetRow
 import com.xinhua.strongfieldconverter.ui.components.NumberField
 import com.xinhua.strongfieldconverter.ui.components.ResultsCard
 import com.xinhua.strongfieldconverter.ui.components.format
@@ -54,6 +56,8 @@ fun BIntegralTab() {
     ) {
         Text("B-Integral & Self-Focusing (P_crit)", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("Calculate accumulated nonlinear phase shift (B-integral) and critical power for self-focusing.")
+
+        LaserPresetRow(currentWavelength = wavelengthInput, onSelectWavelength = { wavelengthInput = it })
 
         NumberField("Wavelength λ₀", wavelengthInput, { wavelengthInput = it }, "nm")
 
@@ -130,6 +134,14 @@ fun BIntegralTab() {
             }
         }
         HorizontalDivider()
-        Text("Formulas: B = (2π/λ₀) n₂ I₀ L; P_crit = 3.77 λ₀² / (8π n₀ n₂). Keep B < 3-5 rad to avoid beam distortion.", style = MaterialTheme.typography.bodySmall)
+
+        FormulaCard(
+            formulas = listOf(
+                "B-Integral B" to "(2π / λ₀) n₂ I₀ L",
+                "Critical power P_crit" to "3.77 λ₀² / (8π n₀ n₂)",
+                "Self-focusing limit" to "Keep P_peak < P_crit",
+                "Phase distortion limit" to "Keep B < 3–5 rad"
+            )
+        )
     }
 }

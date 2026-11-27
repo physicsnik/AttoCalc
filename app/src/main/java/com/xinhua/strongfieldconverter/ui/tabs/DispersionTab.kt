@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
+import com.xinhua.strongfieldconverter.ui.components.FormulaCard
+import com.xinhua.strongfieldconverter.ui.components.LaserPresetRow
 import com.xinhua.strongfieldconverter.ui.components.NumberField
 import com.xinhua.strongfieldconverter.ui.components.ResultsCard
 import com.xinhua.strongfieldconverter.ui.components.format
@@ -48,6 +50,10 @@ fun DispersionTab() {
             }
         }
 
+        if (dispersionModeIndex == 1) {
+            LaserPresetRow(currentWavelength = wavelengthInput, onSelectWavelength = { wavelengthInput = it })
+        }
+
         NumberField("Initial duration τ₀", initialDuration, { initialDuration = it }, "fs")
 
         val tau0Val = initialDuration.toDoubleOrNull()
@@ -70,7 +76,7 @@ fun DispersionTab() {
                     modifier = Modifier
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth()
-                )
+            )
                 ExposedDropdownMenu(expanded = materialExpanded, onDismissRequest = { materialExpanded = false }) {
                     materials.forEachIndexed { idx, mat ->
                         DropdownMenuItem(text = { Text(mat.name) }, onClick = {
@@ -116,9 +122,15 @@ fun DispersionTab() {
             )
         }
         HorizontalDivider()
-        Text(
-            "Formula: τ_out = τ₀ √(1 + C²); C = 4 ln(2) GDD / τ₀². Material GVD computed via Sellmeier dispersion.",
-            style = MaterialTheme.typography.bodySmall
+
+        FormulaCard(
+            formulas = listOf(
+                "Broadened duration τ_out" to "τ₀ √(1 + C²)",
+                "Chirp parameter C" to "4 ln(2) GDD / τ₀²",
+                "Total GDD" to "k'' · L",
+                "Group velocity dispersion k''" to "(λ₀³ / (2π c²)) (d²n / dλ²)",
+                "Stretch factor S" to "τ_out / τ₀"
+            )
         )
     }
 }

@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
+import com.xinhua.strongfieldconverter.ui.components.FormulaCard
+import com.xinhua.strongfieldconverter.ui.components.LaserPresetRow
 import com.xinhua.strongfieldconverter.ui.components.NumberField
 import com.xinhua.strongfieldconverter.ui.components.ResultsCard
 import com.xinhua.strongfieldconverter.ui.components.format
@@ -41,6 +43,8 @@ fun AttosecondScienceTab() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Text("Attosecond Physics & RABBITT / Streaking", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+
+        LaserPresetRow(currentWavelength = laserWavelength, onSelectWavelength = { laserWavelength = it })
 
         // --- RABBITT ---
         Text("RABBITT Sidebands & Photoelectron Spectrum", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -132,5 +136,15 @@ fun AttosecondScienceTab() {
         StrongFieldPhysics.metallicFilters.forEach { filter ->
             Text("• ${filter.element}: Passband ${filter.passbandEv} — ${filter.edgeNote}", style = MaterialTheme.typography.bodySmall)
         }
+
+        FormulaCard(
+            formulas = listOf(
+                "RABBITT sideband E_2q" to "2q ℏω₀ - Iₚ",
+                "RABBITT oscillation period" to "T_osc = π / ω₀ = T₀ / 2",
+                "Phase sensitivity dτ/dφ" to "1 / (2 ω₀)  [as/rad]",
+                "Streaking energy shift ΔE" to "-p₀ A(t) = -√(2 E_k) A(t)",
+                "Streaking slope dE_k/dt" to "p₀ E_IR(t)"
+            )
+        )
     }
 }

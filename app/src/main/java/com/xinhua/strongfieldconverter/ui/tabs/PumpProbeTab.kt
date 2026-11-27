@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
+import com.xinhua.strongfieldconverter.ui.components.FormulaCard
 import com.xinhua.strongfieldconverter.ui.components.NumberField
 import com.xinhua.strongfieldconverter.ui.components.ResultsCard
 import com.xinhua.strongfieldconverter.ui.components.format
@@ -81,6 +82,15 @@ fun PumpProbeTab() {
             }
         }
         HorizontalDivider()
-        Text("Formula: Δt = N · Δx / c (N = 2 for retroreflector, 1 for single pass).", style = MaterialTheme.typography.bodySmall)
+
+        FormulaCard(
+            formulas = listOf(
+                "Time delay Δt" to "N · Δx / c",
+                "Optical path change ΔL" to "N · Δx",
+                "Retroreflector pass count" to "N = 2",
+                "Single pass count" to "N = 1",
+                "Conversion rule" to "1 µm stage (N=2) = 6.671 fs"
+            )
+        )
     }
 }

@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
+import com.xinhua.strongfieldconverter.ui.components.FormulaCard
+import com.xinhua.strongfieldconverter.ui.components.LaserPresetRow
 import com.xinhua.strongfieldconverter.ui.components.NumberField
 import com.xinhua.strongfieldconverter.ui.components.ResultsCard
 import com.xinhua.strongfieldconverter.ui.components.format
@@ -33,6 +35,8 @@ fun TransformLimitTab() {
     ) {
         Text("Pulse Bandwidth & Transform Limit", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("Calculate transform-limited spectral bandwidths and time-bandwidth products.")
+
+        LaserPresetRow(currentWavelength = centralWavelength, onSelectWavelength = { centralWavelength = it })
 
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SegmentedButton(selected = shapeIndex == 0, onClick = { shapeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
@@ -89,6 +93,15 @@ fun TransformLimitTab() {
             }
         }
         HorizontalDivider()
-        Text("Formula: Δν · τ = TBP; Δν = c Δλ / λ₀².", style = MaterialTheme.typography.bodySmall)
+
+        FormulaCard(
+            formulas = listOf(
+                "Time-bandwidth relation" to "Δν · τ₀ = TBP",
+                "Gaussian TBP" to "0.441 (FWHM)",
+                "sech² TBP" to "0.315 (FWHM)",
+                "Wavelength relation" to "Δν = c Δλ / λ₀²",
+                "Energy bandwidth" to "ΔE = h Δν"
+            )
+        )
     }
 }

@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
+import com.xinhua.strongfieldconverter.ui.components.FormulaCard
+import com.xinhua.strongfieldconverter.ui.components.LaserPresetRow
 import com.xinhua.strongfieldconverter.ui.components.NumberField
 import com.xinhua.strongfieldconverter.ui.components.ResultsCard
 import com.xinhua.strongfieldconverter.ui.components.format
@@ -40,6 +42,8 @@ fun StrongFieldTab() {
     ) {
         Text("Strong-field and ionization parameters", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("Enter wavelength, peak intensity, pulse duration, and ionization potential. Results update immediately.")
+
+        LaserPresetRow(currentWavelength = wavelength, onSelectWavelength = { wavelength = it })
 
         NumberField("Wavelength", wavelength, { wavelength = it }, "nm")
         NumberField("Peak intensity", intensity, { intensity = it }, "W/cm²")
@@ -108,14 +112,17 @@ fun StrongFieldTab() {
             )
         }
         HorizontalDivider()
-        Text("Useful conversions", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        if (lambda != null && lambda > 0) {
-            val e = StrongFieldPhysics.photonEnergyEv(lambda)
-            Text("${format(lambda, 3)} nm = ${format(e, 5)} eV = ${sci(StrongFieldPhysics.frequencyHzFromEv(e))} Hz")
-        }
-        Text(
-            "Formula convention: I = ½cε₀E₀²; Uₚ[eV] = 9.337×10⁻¹⁴ I[W/cm²] λ²[µm²]; E_crit[a.u.] = Iₚ²/4; η_pulse = 1 - exp(-∫w(t)dt).",
-            style = MaterialTheme.typography.bodySmall
+
+        FormulaCard(
+            formulas = listOf(
+                "Photon energy ℏω" to "hc / λ₀",
+                "Peak electric field E₀" to "√(2 I₀ / (c ε₀))",
+                "Ponderomotive energy Uₚ" to "9.337×10⁻¹⁴ I₀[W/cm²] λ₀²[µm²]",
+                "Keldysh parameter γ" to "√(Iₚ / (2 Uₚ))",
+                "HHG cutoff E_max" to "Iₚ + 3.17 Uₚ",
+                "BSI critical field E_crit" to "Iₚ² / (4 Z) [a.u.]",
+                "Pulse yield η_pulse" to "1 - exp(-∫ w_ADK(t) dt)"
+            )
         )
     }
 }

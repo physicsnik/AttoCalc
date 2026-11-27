@@ -13,6 +13,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
+import com.xinhua.strongfieldconverter.ui.components.FormulaCard
 import com.xinhua.strongfieldconverter.ui.components.ResultsCard
 import com.xinhua.strongfieldconverter.ui.components.format
 import com.xinhua.strongfieldconverter.ui.components.sci
@@ -64,7 +65,7 @@ fun UnitConverterTab() {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             OutlinedTextField(
                 value = inputValue, onValueChange = { inputValue = it }, label = { Text("Input Value") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                 singleLine = true, modifier = Modifier.weight(1f)
             )
 
@@ -101,6 +102,18 @@ fun UnitConverterTab() {
                 rows = conversions
             )
         }
+
+        HorizontalDivider()
+
+        FormulaCard(
+            formulas = listOf(
+                "1 Hartree (a.u.)" to "27.2114 eV",
+                "1 a.u. Electric Field" to "5.1422×10¹¹ V/m",
+                "1 a.u. Intensity" to "3.5094×10¹⁶ W/cm²",
+                "1 a.u. Time" to "24.1888 as",
+                "1 Bohr radius a₀" to "0.52918 Å"
+            )
+        )
     }
 }
 
