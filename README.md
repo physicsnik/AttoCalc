@@ -54,3 +54,9 @@
 - Keldysh parameter: $\gamma = \sqrt{I_p / (2 U_p)}$.
 - HHG semiclassical cutoff: $E_{\text{cutoff}} = I_p + 3.17 U_p$.
 - Sellmeier refractive index: $n^2(\lambda) = 1 + \sum \frac{B_i \lambda^2}{\lambda^2 - C_i}$.
+
+## 📜 Legal & Support
+- [Privacy Policy](privacy.html)
+- [Terms of Service](terms.html)
+- Contact / Support: [physicsnik@gmail.com](mailto:physicsnik@gmail.com)
+
