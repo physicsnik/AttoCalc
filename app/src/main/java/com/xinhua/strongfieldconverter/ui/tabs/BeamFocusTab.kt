@@ -37,7 +37,7 @@ fun BeamFocusTab() {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text("Gaussian beam and laser focus", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
-        Text("Calculate peak intensity, Rayleigh range, quiver radius, and field strength at focus.")
+        Text("Calculate peak intensity, Rayleigh range, quiver motion, and field strength at focus.")
 
         LaserPresetRow(currentWavelength = wavelength, onSelectWavelength = { wavelength = it })
 
@@ -51,6 +51,7 @@ fun BeamFocusTab() {
         } else {
             val res = StrongFieldPhysics.calculateGaussianBeam(wl, energy, duration, fwhm)
             val waistUm = fwhm / 1.17741002
+            val waistDiameterUm = 2.0 * waistUm
             val rayleighStr = if (res.rayleighLengthMm >= 1.0) "${format(res.rayleighLengthMm, 3)} mm" else "${format(res.rayleighLengthMm * 1000.0, 1)} µm"
             val confocalStr = if (res.confocalParameterMm >= 1.0) "${format(res.confocalParameterMm, 3)} mm" else "${format(res.confocalParameterMm * 1000.0, 1)} µm"
 
@@ -58,8 +59,7 @@ fun BeamFocusTab() {
                 title = "Focusing Results",
                 rows = listOf(
                     "Beam diameter FWHM" to "${format(fwhm, 2)} µm",
-                    "Waist radius w₀ (1/e²)" to "${format(waistUm, 2)} µm",
-                    "Spot FWHM (1.177 w₀)" to "${format(fwhm, 2)} µm",
+                    "Waist diameter 2w₀ (1/e²)" to "${format(waistDiameterUm, 2)} µm",
                     "Peak intensity I₀" to "${sci(res.peakIntensityWcm2)} W/cm²",
                     "Peak electric field" to "${sci(res.peakElectricFieldVm)} V/m",
                     "Rayleigh length z_R" to rayleighStr,
@@ -75,7 +75,7 @@ fun BeamFocusTab() {
         FormulaCard(
             formulas = listOf(
                 "Beam diameter FWHM" to "d_FWHM = √(2 ln 2) · w₀ ≈ 1.1774 w₀",
-                "Waist radius w₀ (1/e²)" to "w₀ = d_FWHM / 1.1774",
+                "Waist diameter 2w₀ (1/e²)" to "2w₀ = 2 d_FWHM / 1.1774",
                 "Peak intensity I₀" to "2 P_peak / (π w₀²)",
                 "Rayleigh length z_R" to "π w₀² / λ₀",
                 "Depth of focus" to "2 z_R",
