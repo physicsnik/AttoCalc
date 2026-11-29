@@ -18,8 +18,18 @@ android {
         vectorDrawables.useSupportLibrary = true
     }
 
+    signingConfigs {
+        create("release") {
+            storeFile = file("../attocalc-release.jks")
+            storePassword = "attocalc-release-key"
+            keyAlias = "attocalc-alias"
+            keyPassword = "attocalc-release-key"
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
