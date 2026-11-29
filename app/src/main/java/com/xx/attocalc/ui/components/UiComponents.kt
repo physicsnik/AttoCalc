@@ -1,4 +1,4 @@
-package com.xinhua.strongfieldconverter.ui.components
+package com.xx.attocalc.ui.components
 
 import android.content.Intent
 import android.widget.Toast

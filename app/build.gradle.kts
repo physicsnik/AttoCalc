@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.xinhua.strongfieldconverter"
+    namespace = "com.xx.attocalc"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.xinhua.strongfieldconverter"
+        applicationId = "com.xx.attocalc"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

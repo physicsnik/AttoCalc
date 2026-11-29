@@ -1,4 +1,4 @@
-package com.xinhua.strongfieldconverter.physics
+package com.xx.attocalc.physics
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

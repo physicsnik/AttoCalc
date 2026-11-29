@@ -1,4 +1,4 @@
-package com.xinhua.strongfieldconverter.physics
+package com.xx.attocalc.physics
 
 import kotlin.math.ceil
 import kotlin.math.exp

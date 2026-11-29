@@ -1,4 +1,4 @@
-package com.xinhua.strongfieldconverter.ui.theme
+package com.xx.attocalc.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.*

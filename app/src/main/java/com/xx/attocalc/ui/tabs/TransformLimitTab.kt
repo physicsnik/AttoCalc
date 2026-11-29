@@ -1,4 +1,4 @@
-package com.xinhua.strongfieldconverter.ui.tabs
+package com.xx.attocalc.ui.tabs
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -9,12 +9,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.xinhua.strongfieldconverter.physics.StrongFieldPhysics
-import com.xinhua.strongfieldconverter.ui.components.FormulaCard
-import com.xinhua.strongfieldconverter.ui.components.LaserPresetRow
-import com.xinhua.strongfieldconverter.ui.components.NumberField
-import com.xinhua.strongfieldconverter.ui.components.ResultsCard
-import com.xinhua.strongfieldconverter.ui.components.format
+import com.xx.attocalc.physics.StrongFieldPhysics
+import com.xx.attocalc.ui.components.FormulaCard
+import com.xx.attocalc.ui.components.LaserPresetRow
+import com.xx.attocalc.ui.components.NumberField
+import com.xx.attocalc.ui.components.ResultsCard
+import com.xx.attocalc.ui.components.format
 
 @Composable
 fun TransformLimitTab() {

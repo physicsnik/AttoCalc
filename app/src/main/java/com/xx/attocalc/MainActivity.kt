@@ -1,11 +1,11 @@
-package com.xinhua.strongfieldconverter
+package com.xx.attocalc
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import com.google.android.gms.ads.MobileAds
-import com.xinhua.strongfieldconverter.ui.StrongFieldApp
-import com.xinhua.strongfieldconverter.ui.theme.StrongFieldTheme
+import com.xx.attocalc.ui.StrongFieldApp
+import com.xx.attocalc.ui.theme.StrongFieldTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
