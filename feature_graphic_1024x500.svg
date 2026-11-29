@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+    <defs>
+        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#072033"/>
+            <stop offset="50%" stop-color="#0B3C5D"/>
+            <stop offset="100%" stop-color="#03121C"/>
+        </linearGradient>
+        <linearGradient id="textGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="100%" stop-color="#37B6FF"/>
+        </linearGradient>
+        <linearGradient id="laserGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.2"/>
+            <stop offset="50%" stop-color="#37B6FF" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#00E5FF" stop-opacity="0.2"/>
+        </linearGradient>
+    </defs>
+
+    <!-- Background -->
+    <rect width="1024" height="500" fill="url(#bgGrad)"/>
+
+    <!-- Subtle Optical Wave Grid Pattern -->
+    <g opacity="0.15" stroke="#37B6FF" stroke-width="1.5" fill="none">
+        <circle cx="800" cy="250" r="320"/>
+        <circle cx="800" cy="250" r="240"/>
+        <circle cx="800" cy="250" r="160"/>
+        <circle cx="800" cy="250" r="80"/>
+
+        <path d="M 0,100 Q 512,150 1024,100"/>
+        <path d="M 0,250 Q 512,300 1024,250"/>
+        <path d="M 0,400 Q 512,450 1024,400"/>
+    </g>
+
+    <!-- Ultrafast Laser Beam Focus Profile (Gaussian Waist) -->
+    <path d="M 550,50 Q 800,220 1024,200 L 1024,300 Q 800,280 550,450 Z" fill="url(#laserGrad)"/>
+
+    <!-- Laser Waveform Oscillations -->
+    <path d="M 500,250 Q 580,80 660,250 T 820,250 T 980,250" fill="none" stroke="#00E5FF" stroke-width="12" opacity="0.4" stroke-linecap="round"/>
+    <path d="M 500,250 Q 580,80 660,250 T 820,250 T 980,250" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Bright Focal Spot Glow -->
+    <circle cx="800" cy="250" r="36" fill="#00E5FF" opacity="0.3"/>
+    <circle cx="800" cy="250" r="18" fill="#FFFFFF"/>
+
+    <!-- Branding Text Content (Left Aligned) -->
+    <g transform="translate(80, 160)">
+        <!-- App Title -->
+        <text x="0" y="60" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="72" font-weight="900" fill="url(#textGrad)" letter-spacing="1.5">AttoCalc</text>
+
+        <!-- App Subtitle -->
+        <text x="0" y="110" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="24" font-weight="600" fill="#37B6FF" letter-spacing="0.5">AMO &amp; Strong-Field Physics Toolkit</text>
+
+        <!-- Feature Highlights Tags -->
+        <g transform="translate(0, 160)">
+            <!-- Tag 1 -->
+            <rect x="0" y="0" width="180" height="36" rx="18" fill="#0B3C5D" stroke="#37B6FF" stroke-width="1.5"/>
+            <text x="90" y="23" font-family="sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Strong-Field Ionization</text>
+
+            <!-- Tag 2 -->
+            <rect x="195" y="0" width="165" height="36" rx="18" fill="#0B3C5D" stroke="#37B6FF" stroke-width="1.5"/>
+            <text x="277" y="23" font-family="sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">Attosecond Science</text>
+
+            <!-- Tag 3 -->
+            <rect x="375" y="0" width="125" height="36" rx="18" fill="#0B3C5D" stroke="#37B6FF" stroke-width="1.5"/>
+            <text x="437" y="23" font-family="sans-serif" font-size="14" font-weight="600" fill="#FFFFFF" text-anchor="middle">100% Offline</text>
+        </g>
+    </g>
+</svg>
