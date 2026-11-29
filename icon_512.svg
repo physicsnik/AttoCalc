@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+    <rect width="512" height="512" rx="96" fill="#0B3C5D"/>
+    <!-- Concentric wave rings -->
+    <circle cx="256" cy="256" r="180" fill="none" stroke="#37B6FF" stroke-width="2" opacity="0.2"/>
+    <circle cx="256" cy="256" r="130" fill="none" stroke="#37B6FF" stroke-width="2" opacity="0.3"/>
+    <circle cx="256" cy="256" r="80" fill="none" stroke="#37B6FF" stroke-width="2" opacity="0.4"/>
+
+    <!-- Ultrafast Laser Pulse Waveform Glow -->
+    <path d="M 40 256 C 110 80, 170 432, 256 256 C 342 80, 402 432, 472 256" fill="none" stroke="#37B6FF" stroke-width="20" stroke-linecap="round" opacity="0.4"/>
+
+    <!-- Core Laser Pulse Waveform -->
+    <path d="M 40 256 C 110 80, 170 432, 256 256 C 342 80, 402 432, 472 256" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+
+    <!-- Central Bright Laser Core Spot -->
+    <circle cx="256" cy="256" r="12" fill="#FFFFFF"/>
+    <circle cx="256" cy="256" r="24" fill="#37B6FF" opacity="0.5"/>
+</svg>
