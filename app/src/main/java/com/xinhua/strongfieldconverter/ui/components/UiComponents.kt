@@ -23,6 +23,10 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
 import java.util.Locale
 
 data class Preset(val name: String, val ipEv: Double)
@@ -236,3 +240,19 @@ fun FormulaCard(
 
 fun format(value: Double, digits: Int): String = String.format(Locale.US, "%.${digits}f", value)
 fun sci(value: Double): String = String.format(Locale.US, "%.4e", value)
+
+@Composable
+fun AdBannerBar() {
+    AndroidView(
+        modifier = Modifier.fillMaxWidth(),
+        factory = { context ->
+            AdView(context).apply {
+                val displayMetrics = context.resources.displayMetrics
+                val adWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
+                setAdSize(AdSize(adWidth, 50))
+                adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                loadAd(AdRequest.Builder().build())
+            }
+        }
+    )
+}
