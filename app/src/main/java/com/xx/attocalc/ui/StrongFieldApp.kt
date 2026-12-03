@@ -24,46 +24,58 @@ fun StrongFieldApp() {
                     .padding(padding)
                     .fillMaxSize()
                     .padding(horizontal = 8.dp, vertical = 2.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             row1.forEachIndexed { index, title ->
                                 ElevatedFilterChip(
                                     selected = selectedTab == index,
                                     onClick = { selectedTab = index },
+                                    colors = FilterChipDefaults.elevatedFilterChipColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                    ),
                                     label = {
                                         Text(
                                             title,
                                             maxLines = 1,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
                                         )
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(28.dp)
+                                        .height(32.dp)
                                 )
                             }
                         }
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                             row2.forEachIndexed { index, title ->
                                 val actualIndex = index + 4
                                 ElevatedFilterChip(
                                     selected = selectedTab == actualIndex,
                                     onClick = { selectedTab = actualIndex },
+                                    colors = FilterChipDefaults.elevatedFilterChipColors(
+                                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                    ),
                                     label = {
                                         Text(
                                             title,
                                             maxLines = 1,
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = if (selectedTab == actualIndex) FontWeight.Bold else FontWeight.Normal
+                                            style = MaterialTheme.typography.labelMedium,
+                                            fontWeight = FontWeight.Bold
                                         )
                                     },
                                     modifier = Modifier
                                         .weight(1f)
-                                        .height(28.dp)
+                                        .height(32.dp)
                                 )
                             }
                         }

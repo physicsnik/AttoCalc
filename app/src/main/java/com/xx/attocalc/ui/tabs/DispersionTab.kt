@@ -31,6 +31,13 @@ fun DispersionTab() {
     val materials = StrongFieldPhysics.opticalMaterials
     val currentMaterial = materials.getOrElse(selectedMaterialIndex) { materials[0] }
 
+    val neutralSegmentColors = SegmentedButtonDefaults.colors(
+        activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+        activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
     Column(
         Modifier
             .fillMaxSize()
@@ -42,11 +49,11 @@ fun DispersionTab() {
         Text("Calculate pulse broadening and stretch factor due to group delay dispersion (GDD).")
 
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SegmentedButton(selected = dispersionModeIndex == 0, onClick = { dispersionModeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                Text("Direct GDD")
+            SegmentedButton(selected = dispersionModeIndex == 0, onClick = { dispersionModeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2), colors = neutralSegmentColors) {
+                Text("Direct GDD", fontWeight = FontWeight.Medium)
             }
-            SegmentedButton(selected = dispersionModeIndex == 1, onClick = { dispersionModeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                Text("Material Sellmeier GVD")
+            SegmentedButton(selected = dispersionModeIndex == 1, onClick = { dispersionModeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2), colors = neutralSegmentColors) {
+                Text("Material Sellmeier GVD", fontWeight = FontWeight.Medium)
             }
         }
 
@@ -76,7 +83,7 @@ fun DispersionTab() {
                     modifier = Modifier
                         .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
                         .fillMaxWidth()
-            )
+                )
                 ExposedDropdownMenu(expanded = materialExpanded, onDismissRequest = { materialExpanded = false }) {
                     materials.forEachIndexed { idx, mat ->
                         DropdownMenuItem(text = { Text(mat.name) }, onClick = {

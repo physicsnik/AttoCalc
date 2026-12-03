@@ -38,6 +38,13 @@ fun UnitConverterTab() {
 
     val numVal = inputValue.toDoubleOrNull()
 
+    val neutralSegmentColors = SegmentedButtonDefaults.colors(
+        activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+        activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
     Column(
         Modifier
             .fillMaxSize()
@@ -55,9 +62,10 @@ fun UnitConverterTab() {
                         selectedCategory = index
                         selectedUnitIndex = 0
                     },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = categories.size)
+                    shape = SegmentedButtonDefaults.itemShape(index = index, count = categories.size),
+                    colors = neutralSegmentColors
                 ) {
-                    Text(cat, style = MaterialTheme.typography.bodySmall)
+                    Text(cat, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Medium)
                 }
             }
         }

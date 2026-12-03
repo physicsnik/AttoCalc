@@ -22,6 +22,13 @@ fun PumpProbeTab() {
     var stageDisplacementInput by rememberSaveable { mutableStateOf("15") }
     var timingInputModeIndex by rememberSaveable { mutableIntStateOf(0) }
 
+    val neutralSegmentColors = SegmentedButtonDefaults.colors(
+        activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+        activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+        inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
     Column(
         Modifier
             .fillMaxSize()
@@ -33,20 +40,20 @@ fun PumpProbeTab() {
         Text("Convert translation stage displacement to time delay and optical path change.")
 
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SegmentedButton(selected = isRetroreflector, onClick = { isRetroreflector = true }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                Text("Retroreflector (2-Pass)")
+            SegmentedButton(selected = isRetroreflector, onClick = { isRetroreflector = true }, shape = SegmentedButtonDefaults.itemShape(0, 2), colors = neutralSegmentColors) {
+                Text("Retroreflector (2-Pass)", fontWeight = FontWeight.Medium)
             }
-            SegmentedButton(selected = !isRetroreflector, onClick = { isRetroreflector = false }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                Text("Single Pass (1-Pass)")
+            SegmentedButton(selected = !isRetroreflector, onClick = { isRetroreflector = false }, shape = SegmentedButtonDefaults.itemShape(1, 2), colors = neutralSegmentColors) {
+                Text("Single Pass (1-Pass)", fontWeight = FontWeight.Medium)
             }
         }
 
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SegmentedButton(selected = timingInputModeIndex == 0, onClick = { timingInputModeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
-                Text("Time Delay → Stage")
+            SegmentedButton(selected = timingInputModeIndex == 0, onClick = { timingInputModeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2), colors = neutralSegmentColors) {
+                Text("Time Delay → Stage", fontWeight = FontWeight.Medium)
             }
-            SegmentedButton(selected = timingInputModeIndex == 1, onClick = { timingInputModeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
-                Text("Stage → Time Delay")
+            SegmentedButton(selected = timingInputModeIndex == 1, onClick = { timingInputModeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2), colors = neutralSegmentColors) {
+                Text("Stage → Time Delay", fontWeight = FontWeight.Medium)
             }
         }
 
