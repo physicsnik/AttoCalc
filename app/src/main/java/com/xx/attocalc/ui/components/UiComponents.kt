@@ -243,9 +243,9 @@ fun sci(value: Double): String = String.format(Locale.US, "%.4e", value)
 
 @Composable
 fun AdBannerBar() {
-    val context = LocalContext.current
-    val adView = remember {
-        try {
+    AndroidView(
+        modifier = Modifier.fillMaxWidth(),
+        factory = { context ->
             AdView(context).apply {
                 val displayMetrics = context.resources.displayMetrics
                 val adWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
@@ -253,16 +253,6 @@ fun AdBannerBar() {
                 adUnitId = "ca-app-pub-3940256099942544/6300978111"
                 loadAd(AdRequest.Builder().build())
             }
-        } catch (_: Throwable) {
-            null
         }
-    }
-
-    if (adView != null) {
-        AndroidView(
-            modifier = Modifier.fillMaxWidth().height(50.dp),
-            factory = { adView },
-            update = { }
-        )
-    }
+    )
 }
