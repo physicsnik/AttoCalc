@@ -249,7 +249,8 @@ fun AdBannerBar() {
             try {
                 AdView(context).apply {
                     val displayMetrics = context.resources.displayMetrics
-                    val adWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
+                    val density = if (displayMetrics.density > 0f) displayMetrics.density else 1.0f
+                    val adWidth = (displayMetrics.widthPixels / density).toInt().coerceAtLeast(320)
                     setAdSize(AdSize(adWidth, 50))
                     adUnitId = "ca-app-pub-3940256099942544/6300978111"
                     post {
