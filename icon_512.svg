@@ -1,17 +1,38 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-    <rect width="512" height="512" rx="96" fill="#0B3C5D"/>
-    <!-- Concentric wave rings -->
-    <circle cx="256" cy="256" r="180" fill="none" stroke="#37B6FF" stroke-width="2" opacity="0.2"/>
-    <circle cx="256" cy="256" r="130" fill="none" stroke="#37B6FF" stroke-width="2" opacity="0.3"/>
-    <circle cx="256" cy="256" r="80" fill="none" stroke="#37B6FF" stroke-width="2" opacity="0.4"/>
+    <defs>
+        <linearGradient id="iconBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0F172A"/>
+            <stop offset="50%" stop-color="#1E3A8A"/>
+            <stop offset="100%" stop-color="#090D16"/>
+        </linearGradient>
+        <linearGradient id="pulseGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#38BDF8" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#38BDF8" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
 
-    <!-- Ultrafast Laser Pulse Waveform Glow -->
-    <path d="M 40 256 C 110 80, 170 432, 256 256 C 342 80, 402 432, 472 256" fill="none" stroke="#37B6FF" stroke-width="20" stroke-linecap="round" opacity="0.4"/>
+    <!-- App Icon Base with Rounded Squircle Shape -->
+    <rect width="512" height="512" rx="112" fill="url(#iconBg)"/>
 
-    <!-- Core Laser Pulse Waveform -->
-    <path d="M 40 256 C 110 80, 170 432, 256 256 C 342 80, 402 432, 472 256" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <!-- Optical Resonator / Wavefront Rings -->
+    <circle cx="256" cy="256" r="190" fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0.15"/>
+    <circle cx="256" cy="256" r="145" fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0.25"/>
+    <circle cx="256" cy="256" r="100" fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0.35"/>
 
-    <!-- Central Bright Laser Core Spot -->
-    <circle cx="256" cy="256" r="12" fill="#FFFFFF"/>
-    <circle cx="256" cy="256" r="24" fill="#37B6FF" opacity="0.5"/>
+    <!-- Crossed Laser Axis Lines -->
+    <line x1="256" y1="50" x2="256" y2="462" stroke="#38BDF8" stroke-width="2" opacity="0.2" stroke-dasharray="6,6"/>
+    <line x1="50" y1="256" x2="462" y2="256" stroke="#38BDF8" stroke-width="2" opacity="0.2" stroke-dasharray="6,6"/>
+
+    <!-- Attosecond Laser Pulse Waveform (Gaussian-modulated Carrier Wave) -->
+    <path d="M 60 256 Q 130 130, 200 256 T 320 256 T 440 256" fill="none" stroke="#0EA5E9" stroke-width="16" stroke-linecap="round" opacity="0.4"/>
+    <path d="M 60 256 Q 130 130, 200 256 T 320 256 T 440 256" fill="none" stroke="#38BDF8" stroke-width="10" stroke-linecap="round" opacity="0.8"/>
+    <path d="M 60 256 Q 130 130, 200 256 T 320 256 T 440 256" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+
+    <!-- Secondary High-Frequency Wave Pulse -->
+    <path d="M 120 256 Q 188 380, 256 256 T 392 256" fill="none" stroke="#F43F5E" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Central Focal Core / Photon Spark -->
+    <circle cx="256" cy="256" r="18" fill="#38BDF8" opacity="0.6"/>
+    <circle cx="256" cy="256" r="8" fill="#FFFFFF"/>
 </svg>
