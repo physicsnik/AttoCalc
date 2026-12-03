@@ -33,12 +33,6 @@ fun StrongFieldApp() {
                                 ElevatedFilterChip(
                                     selected = selectedTab == index,
                                     onClick = { selectedTab = index },
-                                    colors = FilterChipDefaults.elevatedFilterChipColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                    ),
                                     label = {
                                         Text(
                                             title,
@@ -59,12 +53,6 @@ fun StrongFieldApp() {
                                 ElevatedFilterChip(
                                     selected = selectedTab == actualIndex,
                                     onClick = { selectedTab = actualIndex },
-                                    colors = FilterChipDefaults.elevatedFilterChipColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                                        labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                        selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                    ),
                                     label = {
                                         Text(
                                             title,

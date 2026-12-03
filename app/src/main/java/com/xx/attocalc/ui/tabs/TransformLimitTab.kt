@@ -26,13 +26,6 @@ fun TransformLimitTab() {
 
     val shape = if (shapeIndex == 0) StrongFieldPhysics.PulseShape.GAUSSIAN else StrongFieldPhysics.PulseShape.SECH2
 
-    val neutralSegmentColors = SegmentedButtonDefaults.colors(
-        activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-        activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        inactiveContainerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-        inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant
-    )
-
     Column(
         Modifier
             .fillMaxSize()
@@ -46,20 +39,20 @@ fun TransformLimitTab() {
         LaserPresetRow(currentWavelength = centralWavelength, onSelectWavelength = { centralWavelength = it })
 
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SegmentedButton(selected = shapeIndex == 0, onClick = { shapeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2), colors = neutralSegmentColors) {
-                Text("Gaussian (0.441)", fontWeight = FontWeight.Medium)
+            SegmentedButton(selected = shapeIndex == 0, onClick = { shapeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
+                Text("Gaussian (0.441)")
             }
-            SegmentedButton(selected = shapeIndex == 1, onClick = { shapeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2), colors = neutralSegmentColors) {
-                Text("sech² (0.315)", fontWeight = FontWeight.Medium)
+            SegmentedButton(selected = shapeIndex == 1, onClick = { shapeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
+                Text("sech² (0.315)")
             }
         }
 
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SegmentedButton(selected = inputModeIndex == 0, onClick = { inputModeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2), colors = neutralSegmentColors) {
-                Text("Duration → Bandwidth", fontWeight = FontWeight.Medium)
+            SegmentedButton(selected = inputModeIndex == 0, onClick = { inputModeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
+                Text("Duration → Bandwidth")
             }
-            SegmentedButton(selected = inputModeIndex == 1, onClick = { inputModeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2), colors = neutralSegmentColors) {
-                Text("Bandwidth → Duration", fontWeight = FontWeight.Medium)
+            SegmentedButton(selected = inputModeIndex == 1, onClick = { inputModeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
+                Text("Bandwidth → Duration")
             }
         }
 
