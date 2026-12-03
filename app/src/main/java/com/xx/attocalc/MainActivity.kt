@@ -10,7 +10,10 @@ import com.xx.attocalc.ui.theme.StrongFieldTheme
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        MobileAds.initialize(this) {}
+        try {
+            MobileAds.initialize(this) {}
+        } catch (_: Throwable) {
+        }
         setContent {
             StrongFieldTheme {
                 StrongFieldApp()
