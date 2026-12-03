@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.xx.attocalc.ui.components.AdBannerBar
 import com.xx.attocalc.ui.tabs.*
 
 @Composable
@@ -23,6 +24,8 @@ fun StrongFieldApp() {
                 .padding(horizontal = 8.dp, vertical = 2.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            AdBannerBar()
+
             CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
