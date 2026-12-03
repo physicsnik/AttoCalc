@@ -1,8 +1,9 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <style name="Theme.StrongFieldConverter" parent="android:style/Theme.Material.Light.NoActionBar">
+    <style name="Theme.AttoCalc" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/white</item>
     </style>
+    <style name="Theme.StrongFieldConverter" parent="Theme.AttoCalc" />
 </resources>

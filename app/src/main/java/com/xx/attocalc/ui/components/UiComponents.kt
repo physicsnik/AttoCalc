@@ -246,12 +246,16 @@ fun AdBannerBar() {
     AndroidView(
         modifier = Modifier.fillMaxWidth(),
         factory = { context ->
-            AdView(context).apply {
-                val displayMetrics = context.resources.displayMetrics
-                val adWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
-                setAdSize(AdSize(adWidth, 50))
-                adUnitId = "ca-app-pub-3940256099942544/6300978111"
-                loadAd(AdRequest.Builder().build())
+            try {
+                AdView(context).apply {
+                    val displayMetrics = context.resources.displayMetrics
+                    val adWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
+                    setAdSize(AdSize(adWidth, 50))
+                    adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                    loadAd(AdRequest.Builder().build())
+                }
+            } catch (e: Throwable) {
+                android.view.View(context)
             }
         }
     )
