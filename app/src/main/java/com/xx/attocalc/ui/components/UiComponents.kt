@@ -27,9 +27,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
-import com.google.android.gms.ads.MobileAds
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import java.util.Locale
 
 data class Preset(val name: String, val ipEv: Double)
@@ -246,44 +243,16 @@ fun sci(value: Double): String = String.format(Locale.US, "%.4e", value)
 
 @Composable
 fun AdBannerBar() {
-    val context = LocalContext.current
-    var isAdInitialized by remember { mutableStateOf(false) }
-
-    LaunchedEffect(Unit) {
-        withContext(Dispatchers.IO) {
-            try {
-                MobileAds.initialize(context.applicationContext) {}
-                withContext(Dispatchers.Main) {
-                    isAdInitialized = true
-                }
-            } catch (_: Throwable) {
-                // Ignore initialization failures gracefully
+    AndroidView(
+        modifier = Modifier.fillMaxWidth(),
+        factory = { context ->
+            AdView(context).apply {
+                val displayMetrics = context.resources.displayMetrics
+                val adWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
+                setAdSize(AdSize(adWidth, 50))
+                adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                loadAd(AdRequest.Builder().build())
             }
         }
-    }
-
-    if (isAdInitialized) {
-        AndroidView(
-            modifier = Modifier.fillMaxWidth(),
-            factory = { ctx ->
-                try {
-                    AdView(ctx).apply {
-                        val displayMetrics = ctx.resources.displayMetrics
-                        val density = if (displayMetrics.density > 0f) displayMetrics.density else 1.0f
-                        val adWidth = (displayMetrics.widthPixels / density).toInt().coerceAtLeast(320)
-                        setAdSize(AdSize(adWidth, 50))
-                        adUnitId = "ca-app-pub-3940256099942544/6300978111"
-                        post {
-                            try {
-                                loadAd(AdRequest.Builder().build())
-                            } catch (_: Throwable) {
-                            }
-                        }
-                    }
-                } catch (_: Throwable) {
-                    android.view.View(ctx)
-                }
-            }
-        )
-    }
+    )
 }
