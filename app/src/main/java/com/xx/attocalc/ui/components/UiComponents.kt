@@ -247,39 +247,36 @@ fun AdBannerBar() {
 
     LaunchedEffect(Unit) {
         withContext(Dispatchers.IO) {
-            try {
+            runCatching {
                 MobileAds.initialize(context.applicationContext) {}
                 withContext(Dispatchers.Main) {
                     isAdInitialized = true
                 }
-            } catch (_: Throwable) {
-                // Ignore initialization failures gracefully
             }
         }
     }
 
     if (isAdInitialized) {
         AndroidView(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
             factory = { ctx ->
                 try {
                     AdView(ctx).apply {
-                        val displayMetrics = ctx.resources.displayMetrics
-                        val density = if (displayMetrics.density > 0f) displayMetrics.density else 1.0f
-                        val adWidth = (displayMetrics.widthPixels / density).toInt().coerceAtLeast(320)
-                        setAdSize(AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(ctx, adWidth))
+                        setAdSize(AdSize.BANNER)
                         adUnitId = "ca-app-pub-3940256099942544/6300978111"
                         post {
-                            try {
+                            runCatching {
                                 loadAd(AdRequest.Builder().build())
-                            } catch (_: Throwable) {
                             }
                         }
                     }
-                } catch (_: Throwable) {
+                } catch (e: Throwable) {
                     android.view.View(ctx)
                 }
-            }
+            },
+            update = {}
         )
     }
 }

@@ -3,8 +3,10 @@
 -keepclassmembers class com.xx.attocalc.** { *; }
 
 # Google Mobile Ads Keep Rules
--keep class com.google.android.gms.ads.** { *; }
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 -dontwarn com.google.android.gms.ads.**
--keep class com.google.ads.** { *; }
+-dontwarn com.google.android.gms.**
+-keep class com.google.android.gms.ads.** { *; }
 -keep class com.google.android.gms.common.** { *; }
 -keep class com.google.android.gms.dynamite.** { *; }
+-keep class com.google.ads.** { *; }
