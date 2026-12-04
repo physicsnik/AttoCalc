@@ -155,9 +155,14 @@ fun ResultsCard(
                                 action = Intent.ACTION_SEND
                                 putExtra(Intent.EXTRA_TEXT, textToShare)
                                 type = "text/plain"
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                             }
-                            val shareIntent = Intent.createChooser(sendIntent, "Share Results")
-                            context.startActivity(shareIntent)
+                            val shareIntent = Intent.createChooser(sendIntent, "Share Results").apply {
+                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            }
+                            runCatching {
+                                context.startActivity(shareIntent)
+                            }
                         },
                         modifier = Modifier.size(32.dp)
                     ) {
