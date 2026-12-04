@@ -19,6 +19,13 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
+import com.google.android.gms.ads.AdView
+import com.google.android.gms.ads.MobileAds
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.util.Locale
 
 data class Preset(val name: String, val ipEv: Double)
@@ -237,3 +244,44 @@ fun FormulaCard(
 
 fun format(value: Double, digits: Int): String = String.format(Locale.US, "%.${digits}f", value)
 fun sci(value: Double): String = String.format(Locale.US, "%.4e", value)
+
+@Composable
+fun AdBannerBar() {
+    val context = LocalContext.current
+    var isAdInitialized by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                MobileAds.initialize(context.applicationContext) {}
+                withContext(Dispatchers.Main) {
+                    isAdInitialized = true
+                }
+            }
+        }
+    }
+
+    if (isAdInitialized) {
+        AndroidView(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(50.dp),
+            factory = { ctx ->
+                try {
+                    AdView(ctx).apply {
+                        setAdSize(AdSize.BANNER)
+                        adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                        post {
+                            runCatching {
+                                loadAd(AdRequest.Builder().build())
+                            }
+                        }
+                    }
+                } catch (_: Throwable) {
+                    android.view.View(ctx)
+                }
+            },
+            update = {}
+        )
+    }
+}
