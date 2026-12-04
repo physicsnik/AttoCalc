@@ -10,12 +10,24 @@ android {
     defaultConfig {
         applicationId = "com.xx.attocalc"
         minSdk = 24
-        targetSdk = 37
-        versionCode = 26
-        versionName = "1.0.25"
+        targetSdk = 36
+        versionCode = 27
+        versionName = "1.0.26"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+    }
+
+    bundle {
+        language {
+            enableSplit = false
+        }
+        density {
+            enableSplit = false
+        }
+        abi {
+            enableSplit = false
+        }
     }
 
     signingConfigs {
