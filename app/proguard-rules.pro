@@ -1,4 +1,4 @@
-# ProGuard rules for AttoCalc (matching XRayDBPocket)
+# ProGuard rules for AttoCalc (100% 1-to-1 copy of XRayDBPocket)
 -keep class com.xx.attocalc.** { *; }
 -keepclassmembers class com.xx.attocalc.** { *; }
 
