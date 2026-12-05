@@ -74,7 +74,7 @@ fun DispersionTab() {
                     label = { Text("Optical Material") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(materialExpanded) },
                     modifier = Modifier
-                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                        .menuAnchor()
                         .fillMaxWidth()
                 )
                 ExposedDropdownMenu(expanded = materialExpanded, onDismissRequest = { materialExpanded = false }) {

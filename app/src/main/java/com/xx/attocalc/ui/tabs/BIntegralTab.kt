@@ -69,7 +69,7 @@ fun BIntegralTab() {
                 label = { Text("Optical Medium") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(materialExpanded) },
                 modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .menuAnchor()
                     .fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = materialExpanded, onDismissRequest = { materialExpanded = false }) {

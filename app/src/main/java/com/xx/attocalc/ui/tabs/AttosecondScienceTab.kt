@@ -59,7 +59,7 @@ fun AttosecondScienceTab() {
                 label = { Text("Target Gas (Ip Preset)") },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(gasExpanded) },
                 modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .menuAnchor()
                     .fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = gasExpanded, onDismissRequest = { gasExpanded = false }) {
