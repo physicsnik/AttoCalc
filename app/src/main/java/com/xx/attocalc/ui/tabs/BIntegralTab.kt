@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.xx.attocalc.data.AttoCalcSessionState
 import com.xx.attocalc.physics.StrongFieldPhysics
 import com.xx.attocalc.ui.components.FormulaCard
 import com.xx.attocalc.ui.components.LaserPresetRow
@@ -18,12 +19,8 @@ import com.xx.attocalc.ui.components.format
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BIntegralTab() {
-    var wavelengthInput by rememberSaveable { mutableStateOf("800") }
-    var intensityInput by rememberSaveable { mutableStateOf("1e11") }
+fun BIntegralTab(sessionState: AttoCalcSessionState) {
     var thicknessInput by rememberSaveable { mutableStateOf("5.0") }
-    var pulseEnergyInput by rememberSaveable { mutableStateOf("1000") }
-    var pulseDurationInput by rememberSaveable { mutableStateOf("30") }
 
     var materialExpanded by remember { mutableStateOf(false) }
     var selectedMaterialIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -41,11 +38,11 @@ fun BIntegralTab() {
         if (n2Scaled != null) n2Scaled * 1e-16 else null
     } else currentMaterial.n2Cm2W
 
-    val wl = wavelengthInput.toDoubleOrNull()
-    val i0 = intensityInput.toDoubleOrNull()
+    val wl = sessionState.bIntWavelength.toDoubleOrNull()
+    val i0 = sessionState.bIntIntensity.toDoubleOrNull()
     val thick = thicknessInput.toDoubleOrNull()
-    val energy = pulseEnergyInput.toDoubleOrNull()
-    val duration = pulseDurationInput.toDoubleOrNull()
+    val energy = sessionState.bIntPulseEnergy.toDoubleOrNull()
+    val duration = sessionState.bIntPulseDuration.toDoubleOrNull()
 
     Column(
         Modifier
@@ -57,9 +54,12 @@ fun BIntegralTab() {
         Text("B-Integral & Self-Focusing (P_crit)", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("Calculate accumulated nonlinear phase shift (B-integral) and critical power for self-focusing.")
 
-        LaserPresetRow(currentWavelength = wavelengthInput, onSelectWavelength = { wavelengthInput = it })
+        LaserPresetRow(
+            currentWavelength = sessionState.bIntWavelength,
+            onSelectWavelength = { sessionState.bIntWavelength = it }
+        )
 
-        NumberField("Wavelength λ₀", wavelengthInput, { wavelengthInput = it }, "nm")
+        NumberField("Wavelength λ₀", sessionState.bIntWavelength, { sessionState.bIntWavelength = it }, "nm")
 
         ExposedDropdownMenuBox(expanded = materialExpanded, onExpandedChange = { materialExpanded = !materialExpanded }) {
             OutlinedTextField(
@@ -88,11 +88,17 @@ fun BIntegralTab() {
         }
 
         NumberField("Medium thickness L", thicknessInput, { thicknessInput = it }, "mm")
-        NumberField("Peak intensity I₀", intensityInput, { intensityInput = it }, "W/cm²")
+        NumberField(
+            label = "Peak intensity I₀",
+            value = sessionState.bIntIntensity,
+            onChange = { sessionState.bIntIntensity = it },
+            suffix = "W/cm²",
+            showDecadeStepper = true
+        )
 
         Text("Optional Self-Focusing Peak Power Inputs:", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        NumberField("Pulse energy (optional)", pulseEnergyInput, { pulseEnergyInput = it }, "µJ")
-        NumberField("Pulse duration (optional)", pulseDurationInput, { pulseDurationInput = it }, "fs")
+        NumberField("Pulse energy (optional)", sessionState.bIntPulseEnergy, { sessionState.bIntPulseEnergy = it }, "µJ")
+        NumberField("Pulse duration (optional)", sessionState.bIntPulseDuration, { sessionState.bIntPulseDuration = it }, "fs")
 
         if (wl == null || i0 == null || thick == null || n0Val == null || n2Cm2WVal == null || wl <= 0 || i0 <= 0 || thick <= 0 || n0Val <= 0 || n2Cm2WVal == 0.0) {
             Text("Enter valid positive values for laser & medium parameters (n₂ ≠ 0).", color = MaterialTheme.colorScheme.error)

@@ -54,8 +54,8 @@ android {
         applicationId = "com.xx.attocalc"
         minSdk = 26
         targetSdk = 36
-        versionCode = 46
-        versionName = "1.0.43"
+        versionCode = 47
+        versionName = "1.0.44"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

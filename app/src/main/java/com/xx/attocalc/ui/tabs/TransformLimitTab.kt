@@ -9,6 +9,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.xx.attocalc.data.AttoCalcSessionState
 import com.xx.attocalc.physics.StrongFieldPhysics
 import com.xx.attocalc.ui.components.FormulaCard
 import com.xx.attocalc.ui.components.LaserPresetRow
@@ -17,9 +18,7 @@ import com.xx.attocalc.ui.components.ResultsCard
 import com.xx.attocalc.ui.components.format
 
 @Composable
-fun TransformLimitTab() {
-    var centralWavelength by rememberSaveable { mutableStateOf("800") }
-    var pulseDuration by rememberSaveable { mutableStateOf("30") }
+fun TransformLimitTab(sessionState: AttoCalcSessionState) {
     var bandwidthNm by rememberSaveable { mutableStateOf("31.4") }
     var shapeIndex by rememberSaveable { mutableIntStateOf(0) }
     var inputModeIndex by rememberSaveable { mutableIntStateOf(0) }
@@ -36,7 +35,10 @@ fun TransformLimitTab() {
         Text("Pulse Bandwidth & Transform Limit", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
         Text("Calculate transform-limited spectral bandwidths and time-bandwidth products.")
 
-        LaserPresetRow(currentWavelength = centralWavelength, onSelectWavelength = { centralWavelength = it })
+        LaserPresetRow(
+            currentWavelength = sessionState.tlWavelength,
+            onSelectWavelength = { sessionState.tlWavelength = it }
+        )
 
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SegmentedButton(selected = shapeIndex == 0, onClick = { shapeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
@@ -56,12 +58,12 @@ fun TransformLimitTab() {
             }
         }
 
-        NumberField("Central wavelength λ₀", centralWavelength, { centralWavelength = it }, "nm")
+        NumberField("Central wavelength λ₀", sessionState.tlWavelength, { sessionState.tlWavelength = it }, "nm")
 
-        val cWl = centralWavelength.toDoubleOrNull()
+        val cWl = sessionState.tlWavelength.toDoubleOrNull()
         if (inputModeIndex == 0) {
-            NumberField("Pulse duration τ₀", pulseDuration, { pulseDuration = it }, "fs")
-            val tau = pulseDuration.toDoubleOrNull()
+            NumberField("Pulse duration τ₀", sessionState.tlPulseDuration, { sessionState.tlPulseDuration = it }, "fs")
+            val tau = sessionState.tlPulseDuration.toDoubleOrNull()
             if (cWl != null && cWl > 0 && tau != null && tau > 0) {
                 val res = StrongFieldPhysics.calculateTransformLimitFromDuration(cWl, tau, shape)
                 ResultsCard(

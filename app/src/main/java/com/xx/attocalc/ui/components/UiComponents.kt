@@ -86,21 +86,76 @@ fun NumberField(
     suffix: String,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
+    showDecadeStepper: Boolean = false,
 ) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = modifier
-    ) {
-        OutlinedTextField(
-            value = value,
-            onValueChange = onChange,
-            label = { Text(label) },
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            singleLine = true,
-            modifier = Modifier.weight(1f)
-        )
-        Text(suffix, modifier = Modifier.width(62.dp))
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = onChange,
+                label = { Text(label) },
+                keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+            )
+            Text(suffix, modifier = Modifier.width(62.dp))
+        }
+        if (showDecadeStepper) {
+            val numeric = value.toDoubleOrNull()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    "Scale:",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                FilledTonalButton(
+                    onClick = {
+                        if (numeric != null && numeric > 0.0) {
+                            onChange(formatScaledScientific(numeric / 10.0))
+                        }
+                    },
+                    enabled = numeric != null && numeric > 0.0,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.heightIn(min = 36.dp)
+                ) {
+                    Text("÷10", style = MaterialTheme.typography.labelMedium)
+                }
+                FilledTonalButton(
+                    onClick = {
+                        if (numeric != null && numeric > 0.0) {
+                            onChange(formatScaledScientific(numeric * 10.0))
+                        }
+                    },
+                    enabled = numeric != null && numeric > 0.0,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.heightIn(min = 36.dp)
+                ) {
+                    Text("×10", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
+
+private fun formatScaledScientific(value: Double): String {
+    if (!value.isFinite() || value == 0.0) return "0"
+    val raw = String.format(Locale.US, "%.3e", value)
+    val parts = raw.split("e")
+    if (parts.size != 2) return raw
+    val mantissa = parts[0].trimEnd('0').trimEnd('.')
+    val exponent = parts[1].toIntOrNull() ?: return raw
+    return if (exponent in -2..3) {
+        val plain = String.format(Locale.US, "%.4f", value).trimEnd('0').trimEnd('.')
+        plain
+    } else {
+        "${mantissa}e$exponent"
     }
 }
 
@@ -121,7 +176,7 @@ fun ResultsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     IconButton(
                         onClick = {
                             val textToCopy = buildString {
@@ -133,11 +188,39 @@ fun ResultsCard(
                             clipboardManager.setText(AnnotatedString(textToCopy))
                             Toast.makeText(context, "Results copied to clipboard", Toast.LENGTH_SHORT).show()
                         },
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
                             contentDescription = "Copy Results",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+
+                    IconButton(
+                        onClick = {
+                            val latexTable = buildString {
+                                appendLine("\\begin{tabular}{ll}")
+                                appendLine("\\hline")
+                                appendLine("\\textbf{Parameter} & \\textbf{Value} \\\\")
+                                appendLine("\\hline")
+                                rows.forEach { (name, value) ->
+                                    val safeName = name.replace("_", "\\_").replace("%", "\\%")
+                                    val safeVal = value.replace("_", "\\_").replace("%", "\\%")
+                                    appendLine("$safeName & $safeVal \\\\")
+                                }
+                                appendLine("\\hline")
+                                appendLine("\\end{tabular}")
+                            }
+                            clipboardManager.setText(AnnotatedString(latexTable))
+                            Toast.makeText(context, "LaTeX table copied to clipboard", Toast.LENGTH_SHORT).show()
+                        },
+                        modifier = Modifier.size(44.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Code,
+                            contentDescription = "Copy as LaTeX table",
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -164,7 +247,7 @@ fun ResultsCard(
                                 context.startActivity(shareIntent)
                             }
                         },
-                        modifier = Modifier.size(48.dp)
+                        modifier = Modifier.size(44.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,

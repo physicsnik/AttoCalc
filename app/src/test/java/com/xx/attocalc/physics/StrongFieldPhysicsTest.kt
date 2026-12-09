@@ -128,4 +128,140 @@ class StrongFieldPhysicsTest {
         // P_crit for fused silica at 800nm is ~2.45 MW
         assertEquals(2.45, res.criticalPowerMw, 0.1)
     }
+
+    @Test fun opticsToFocusAndRelativisticScaling() {
+        val res = StrongFieldPhysics.calculateGaussianBeamFromOptics(
+            wavelengthNm = 800.0,
+            pulseEnergyUj = 1000.0,
+            pulseDurationFs = 30.0,
+            inputDiameter1e2Mm = 10.0,
+            focalLengthMm = 500.0,
+            mSquared = 1.0,
+            repetitionRateKhz = 1.0,
+        )
+        // w0 = 800e-6 * 500 / (pi * 5) = 0.025465 mm = 25.465 um
+        assertEquals(25.465, res.waistRadiusUm, 0.05)
+        assertEquals(1.0, res.averagePowerW ?: 0.0, 1e-4)
+        assertEquals(50.0, res.fNumber, 1e-3)
+        assertTrue(res.peakIntensityWcm2 > 1e15)
+        assertTrue(res.criticalPlasmaDensityCm3 > 1e21)
+        assertTrue(res.relativisticUpEv > 0.0)
+        assertEquals(1.0, StrongFieldPhysics.relativisticGamma(0.0), 1e-6)
+    }
+
+    @Test fun multiElementDispersionAndCompressors() {
+        val silica = StrongFieldPhysics.opticalMaterials[0]
+        val tod = StrongFieldPhysics.calculateTodFromSellmeier(800.0, silica)
+        assertEquals(27.5, tod, 2.5)
+
+        val stack = listOf(
+            StrongFieldPhysics.OpticalStackItem(silica, 2.0),
+            StrongFieldPhysics.OpticalStackItem(StrongFieldPhysics.opticalMaterials[1], 3.0),
+        )
+        val beamline = StrongFieldPhysics.calculateBeamlineDispersion(30.0, 800.0, stack)
+        assertTrue(beamline.totalGddFs2 > 100.0)
+        assertTrue(beamline.totalTodFs3 > 50.0)
+        assertTrue(beamline.broadenedDurationFs > 30.0)
+
+        val grating = StrongFieldPhysics.calculateTreacyGratingCompressor(
+            wavelengthNm = 800.0,
+            grooveDensityLinesPerMm = 1200.0,
+            incidenceAngleDeg = 35.0,
+            perpendicularSeparationMm = 100.0,
+            doublePass = true,
+        )
+        assertTrue("Grating compressor GDD must be negative", grating.gddFs2 < -1e4)
+        assertTrue("Grating compressor TOD must be positive", grating.todFs3 > 0.0)
+
+        val prism = StrongFieldPhysics.calculatePrismCompressor(
+            wavelengthNm = 800.0,
+            material = silica,
+            apexToApexSeparationMm = 400.0,
+            glassInsertionMm = 5.0,
+            doublePass = true,
+        )
+        assertTrue("Prism compressor net GDD should be negative at 400 mm separation", prism.gddFs2 < 0.0)
+    }
+
+    @Test fun gasJetPhaseMatchingAndXuvFlux() {
+        val ar = StrongFieldPhysics.hhgGasTargets[2]
+        val pm = StrongFieldPhysics.calculateGasJetPhaseMatching(
+            wavelengthNm = 800.0,
+            harmonicOrder = 25,
+            pressureMbar = 50.0,
+            temperatureK = 300.0,
+            ionizationFractionPercent = 2.0,
+            deltaPerAtm = ar.deltaPerAtm,
+            crossSectionMb = ar.typicalCrossSectionMb,
+            rayleighLengthMm = 10.0,
+        )
+        assertTrue(pm.numberDensityCm3 > 1e18)
+        assertTrue(pm.absorptionLengthMm > 0.1)
+        assertEquals(3.0 * pm.absorptionLengthMm, pm.optimalMediumLengthMm, 1e-4)
+        assertTrue(pm.coherenceLengthMm > 0.0)
+
+        val flux = StrongFieldPhysics.calculateXuvFluxFromEnergy(
+            photonEnergyEv = 38.75,
+            pulseEnergyNj = 1.0,
+            repetitionRateKhz = 1.0,
+        )
+        assertTrue(flux.photonsPerPulse > 1e8)
+        assertEquals(1.0, flux.averagePowerUw ?: 0.0, 1e-3)
+        val back = StrongFieldPhysics.calculateXuvFluxFromPhotons(38.75, flux.photonsPerPulse, 1.0)
+        assertEquals(1.0, back.pulseEnergyNj, 1e-6)
+    }
+
+    @Test fun spectrometerCalibrationModels() {
+        val etof = StrongFieldPhysics.calculateEtofFromEnergy(
+            kineticEnergyEv = 20.0,
+            driftLengthM = 1.0,
+            biasVoltageV = 0.0,
+            timeResolutionNs = 1.0,
+        )
+        val etofBack = StrongFieldPhysics.calculateEtofFromFlightTime(
+            flightTimeNs = etof.flightTimeNs,
+            driftLengthM = 1.0,
+            biasVoltageV = 0.0,
+            timeResolutionNs = 1.0,
+        )
+        assertEquals(20.0, etofBack.kineticEnergyEv, 1e-4)
+        assertTrue((etof.energyResolutionEv ?: 0.0) > 0.0)
+
+        val vmi = StrongFieldPhysics.calculateVmiFromEnergy(
+            kineticEnergyEv = 15.0,
+            repellerVoltageV = 2000.0,
+            driftLengthMm = 300.0,
+            geometryFactor = 1.15,
+        )
+        val vmiBack = StrongFieldPhysics.calculateVmiFromRadius(
+            hitRadiusMm = vmi.hitRadiusMm,
+            repellerVoltageV = 2000.0,
+            driftLengthMm = 300.0,
+            geometryFactor = 1.15,
+        )
+        assertEquals(15.0, vmiBack.kineticEnergyEv, 1e-4)
+
+        val grating = StrongFieldPhysics.calculateXuvGrazingGrating(
+            wavelengthNm = 30.0,
+            grooveDensityLinesPerMm = 1200.0,
+            grazingIncidenceDeg = 3.0,
+            diffractionOrder = 1,
+            detectorDistanceMm = 235.0,
+        )
+        assertTrue(grating.grazingOutAngleDeg > 3.0)
+        assertTrue(grating.detectorPositionMm > 0.0)
+        assertTrue(grating.linearDispersionNmPerMm > 0.0)
+    }
+
+    @Test fun curveSamplersProduceValidBounds() {
+        val adk = StrongFieldPhysics.sampleAdkPulseCurve(2e14, 30.0, 15.76)
+        assertTrue(adk.size > 50)
+        assertTrue(adk.last().ionizationFraction in 0.0..1.0)
+
+        val caustic = StrongFieldPhysics.sampleBeamCaustic(25.0, 5.0)
+        assertEquals(25.0, caustic[caustic.size / 2].radiusUm, 1e-4)
+
+        val transAl = StrongFieldPhysics.metallicFilterTransmission("Aluminum (Al)", 40.0)
+        assertTrue(transAl > 0.3)
+    }
 }

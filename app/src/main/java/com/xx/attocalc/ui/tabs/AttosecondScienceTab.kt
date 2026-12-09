@@ -9,28 +9,43 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.xx.attocalc.data.AttoCalcSessionState
 import com.xx.attocalc.physics.StrongFieldPhysics
+import com.xx.attocalc.ui.components.FilterTransmissionPlotCard
 import com.xx.attocalc.ui.components.FormulaCard
 import com.xx.attocalc.ui.components.LaserPresetRow
 import com.xx.attocalc.ui.components.NumberField
 import com.xx.attocalc.ui.components.ResultsCard
 import com.xx.attocalc.ui.components.format
 import com.xx.attocalc.ui.components.presets
+import com.xx.attocalc.ui.components.sci
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AttosecondScienceTab() {
-    var laserWavelength by rememberSaveable { mutableStateOf("800") }
-    var ionizationPotential by rememberSaveable { mutableStateOf("15.760") }
+fun AttosecondScienceTab(sessionState: AttoCalcSessionState) {
     var sidebandOrderInput by rememberSaveable { mutableStateOf("24") }
     var gasExpanded by remember { mutableStateOf(false) }
-    var selectedPreset by rememberSaveable { mutableStateOf("Ar") }
 
     var streakingIntensity by rememberSaveable { mutableStateOf("1e12") }
     var photoelectronKe by rememberSaveable { mutableStateOf("30.0") }
 
-    val wl = laserWavelength.toDoubleOrNull()
-    val ip = ionizationPotential.toDoubleOrNull()
+    // Gas Jet & Phase-Matching inputs
+    var hhgTargetExpanded by remember { mutableStateOf(false) }
+    var selectedHhgTargetIdx by rememberSaveable { mutableIntStateOf(2) } // Argon default
+    var hhgHarmonicOrder by rememberSaveable { mutableStateOf("25") }
+    var hhgPressureMbar by rememberSaveable { mutableStateOf("50") }
+    var hhgTempK by rememberSaveable { mutableStateOf("300") }
+    var hhgIonizationPct by rememberSaveable { mutableStateOf("2.0") }
+
+    // XUV Flux converter inputs
+    var xuvFluxMode by rememberSaveable { mutableIntStateOf(0) } // 0 = Energy -> Photons, 1 = Photons -> Energy
+    var xuvPhotonEnergyEv by rememberSaveable { mutableStateOf("38.75") }
+    var xuvPulseEnergyNj by rememberSaveable { mutableStateOf("1.0") }
+    var xuvPhotonsPerPulse by rememberSaveable { mutableStateOf("1.6e8") }
+    var xuvRepRateKhz by rememberSaveable { mutableStateOf("1.0") }
+
+    val wl = sessionState.attoWavelength.toDoubleOrNull()
+    val ip = sessionState.attoIonizationPotential.toDoubleOrNull()
     val sbOrder = sidebandOrderInput.toIntOrNull()
     val strI0 = streakingIntensity.toDoubleOrNull()
     val keVal = photoelectronKe.toDoubleOrNull()
@@ -42,18 +57,21 @@ fun AttosecondScienceTab() {
             .padding(bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Attosecond Physics & RABBITT / Streaking", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
+        Text("Attosecond Physics, HHG & XUV", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
 
-        LaserPresetRow(currentWavelength = laserWavelength, onSelectWavelength = { laserWavelength = it })
+        LaserPresetRow(
+            currentWavelength = sessionState.attoWavelength,
+            onSelectWavelength = { sessionState.attoWavelength = it }
+        )
 
         // --- RABBITT ---
         Text("RABBITT Sidebands & Photoelectron Spectrum", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
-        NumberField("Laser wavelength λ₀", laserWavelength, { laserWavelength = it }, "nm")
+        NumberField("Laser wavelength λ₀", sessionState.attoWavelength, { sessionState.attoWavelength = it }, "nm")
 
         ExposedDropdownMenuBox(expanded = gasExpanded, onExpandedChange = { gasExpanded = !gasExpanded }) {
             OutlinedTextField(
-                value = selectedPreset,
+                value = sessionState.attoSelectedPreset,
                 onValueChange = {},
                 readOnly = true,
                 label = { Text("Target Gas (Ip Preset)") },
@@ -65,16 +83,16 @@ fun AttosecondScienceTab() {
             ExposedDropdownMenu(expanded = gasExpanded, onDismissRequest = { gasExpanded = false }) {
                 for ((name, ipEv) in presets) {
                     DropdownMenuItem(text = { Text(name) }, onClick = {
-                        selectedPreset = name
-                        if (ipEv.isFinite()) ionizationPotential = format(ipEv, 3)
+                        sessionState.attoSelectedPreset = name
+                        if (ipEv.isFinite()) sessionState.attoIonizationPotential = format(ipEv, 3)
                         gasExpanded = false
                     })
                 }
             }
         }
-        NumberField("Ionization potential Iₚ", ionizationPotential, {
-            ionizationPotential = it
-            selectedPreset = "Custom"
+        NumberField("Ionization potential Iₚ", sessionState.attoIonizationPotential, {
+            sessionState.attoIonizationPotential = it
+            sessionState.attoSelectedPreset = "Custom"
         }, "eV")
         NumberField("Sideband order (2q)", sidebandOrderInput, { sidebandOrderInput = it }, "order")
 
@@ -99,7 +117,13 @@ fun AttosecondScienceTab() {
         // --- Streaking ---
         Text("Attosecond Streaking Parameter Estimator", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
-        NumberField("NIR streaking intensity I_IR", streakingIntensity, { streakingIntensity = it }, "W/cm²")
+        NumberField(
+            label = "NIR streaking intensity I_IR",
+            value = streakingIntensity,
+            onChange = { streakingIntensity = it },
+            suffix = "W/cm²",
+            showDecadeStepper = true
+        )
         NumberField("Photoelectron initial E_k", photoelectronKe, { photoelectronKe = it }, "eV")
 
         if (wl != null && strI0 != null && keVal != null && wl > 0 && strI0 > 0 && keVal > 0) {
@@ -117,33 +141,128 @@ fun AttosecondScienceTab() {
 
         HorizontalDivider()
 
-        // --- Phase Matching & Filters ---
-        Text("HHG Phase Matching & Metallic Filters", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        // --- Gas Jet & HHG Phase Matching ---
+        Text("Gas Jet & HHG Phase-Matching", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
-        if (wl != null && wl > 0) {
-            val crit = StrongFieldPhysics.calculateCriticalIonization(wl)
-            ResultsCard(
-                title = "Critical Ionization Fraction η_crit",
-                rows = listOf(
-                    "Critical ionization η_crit" to "${format(crit.criticalIonizationPercent, 2)}%"
-                )
+        val gasTarget = StrongFieldPhysics.hhgGasTargets.getOrElse(selectedHhgTargetIdx) { StrongFieldPhysics.hhgGasTargets[2] }
+        ExposedDropdownMenuBox(expanded = hhgTargetExpanded, onExpandedChange = { hhgTargetExpanded = !hhgTargetExpanded }) {
+            OutlinedTextField(
+                value = gasTarget.name,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("HHG Gas Medium") },
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(hhgTargetExpanded) },
+                modifier = Modifier
+                    .menuAnchor()
+                    .fillMaxWidth()
             )
-            Text(crit.plasmaDispersionNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            ExposedDropdownMenu(expanded = hhgTargetExpanded, onDismissRequest = { hhgTargetExpanded = false }) {
+                StrongFieldPhysics.hhgGasTargets.forEachIndexed { idx, g ->
+                    DropdownMenuItem(text = { Text("${g.name} (σ≈${g.typicalCrossSectionMb} Mb)") }, onClick = {
+                        selectedHhgTargetIdx = idx
+                        hhgTargetExpanded = false
+                    })
+                }
+            }
         }
 
-        Spacer(Modifier.height(4.dp))
-        Text("Attosecond Thin-Film Filter Cutoffs:", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-        StrongFieldPhysics.metallicFilters.forEach { filter ->
-            Text("• ${filter.element}: Passband ${filter.passbandEv} — ${filter.edgeNote}", style = MaterialTheme.typography.bodySmall)
+        NumberField("Harmonic order q", hhgHarmonicOrder, { hhgHarmonicOrder = it }, "order")
+        NumberField("Gas backing/cell pressure", hhgPressureMbar, { hhgPressureMbar = it }, "mbar")
+        NumberField("Gas temperature", hhgTempK, { hhgTempK = it }, "K")
+        NumberField("Ionization fraction η", hhgIonizationPct, { hhgIonizationPct = it }, "%")
+        NumberField("Rayleigh length z_R (for Gouy)", sessionState.attoRayleighLengthMm, { sessionState.attoRayleighLengthMm = it }, "mm")
+
+        val hOrder = hhgHarmonicOrder.toIntOrNull()
+        val pMbar = hhgPressureMbar.toDoubleOrNull()
+        val tK = hhgTempK.toDoubleOrNull()
+        val etaPct = hhgIonizationPct.toDoubleOrNull()
+        val zRMm = sessionState.attoRayleighLengthMm.toDoubleOrNull()
+
+        if (wl != null && wl > 0 && hOrder != null && hOrder > 0 && pMbar != null && pMbar > 0 && tK != null && tK > 0 && etaPct != null) {
+            val pm = StrongFieldPhysics.calculateGasJetPhaseMatching(
+                wavelengthNm = wl,
+                harmonicOrder = hOrder,
+                pressureMbar = pMbar,
+                temperatureK = tK,
+                ionizationFractionPercent = etaPct,
+                deltaPerAtm = gasTarget.deltaPerAtm,
+                crossSectionMb = gasTarget.typicalCrossSectionMb,
+                rayleighLengthMm = zRMm
+            )
+            ResultsCard(
+                title = "Gas Jet Phase-Matching & Absorption",
+                rows = listOf(
+                    "Gas number density N" to "${sci(pm.numberDensityCm3)} cm⁻³",
+                    "Absorption length L_abs" to "${format(pm.absorptionLengthMm, 2)} mm",
+                    "Optimal medium length (3 L_abs)" to "${format(pm.optimalMediumLengthMm, 2)} mm",
+                    "Coherence length L_coh" to if (pm.coherenceLengthMm > 1e4) "> 10 m" else "${format(pm.coherenceLengthMm, 2)} mm",
+                    "Critical ionization η_crit" to "${format(pm.criticalIonizationPercent, 2)}%"
+                )
+            )
+            Text(pm.regimeNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+
+        HorizontalDivider()
+
+        // --- XUV Flux Converter ---
+        Text("XUV Photon Flux & Pulse Energy", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SegmentedButton(selected = xuvFluxMode == 0, onClick = { xuvFluxMode = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
+                Text("Energy → Photons")
+            }
+            SegmentedButton(selected = xuvFluxMode == 1, onClick = { xuvFluxMode = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
+                Text("Photons → Energy")
+            }
+        }
+        NumberField("XUV photon energy", xuvPhotonEnergyEv, { xuvPhotonEnergyEv = it }, "eV")
+        if (xuvFluxMode == 0) {
+            NumberField("XUV pulse energy", xuvPulseEnergyNj, { xuvPulseEnergyNj = it }, "nJ")
+        } else {
+            NumberField("Photons per pulse", xuvPhotonsPerPulse, { xuvPhotonsPerPulse = it }, "ph/shot", showDecadeStepper = true)
+        }
+        NumberField("Repetition rate (optional)", xuvRepRateKhz, { xuvRepRateKhz = it }, "kHz")
+
+        val xEv = xuvPhotonEnergyEv.toDoubleOrNull()
+        val xRep = xuvRepRateKhz.toDoubleOrNull()
+        val xuvRes = if (xEv != null && xEv > 0) {
+            if (xuvFluxMode == 0) {
+                xuvPulseEnergyNj.toDoubleOrNull()?.takeIf { it > 0 }?.let {
+                    StrongFieldPhysics.calculateXuvFluxFromEnergy(xEv, it, xRep)
+                }
+            } else {
+                xuvPhotonsPerPulse.toDoubleOrNull()?.takeIf { it > 0 }?.let {
+                    StrongFieldPhysics.calculateXuvFluxFromPhotons(xEv, it, xRep)
+                }
+            }
+        } else null
+
+        if (xuvRes != null) {
+            val rows = mutableListOf(
+                "XUV wavelength" to "${format(xuvRes.xuvWavelengthNm, 3)} nm",
+                "Pulse energy" to "${format(xuvRes.pulseEnergyNj, 4)} nJ",
+                "Photons / pulse" to sci(xuvRes.photonsPerPulse)
+            )
+            xuvRes.photonsPerSecond?.let { rows.add("Photon flux" to "${sci(it)} ph/s") }
+            xuvRes.averagePowerUw?.let { rows.add("Average XUV power" to "${format(it, 2)} µW") }
+            ResultsCard(title = "XUV Photon Flux Results", rows = rows)
+        }
+
+        HorizontalDivider()
+
+        // --- Metallic Filters Plot ---
+        if (wl != null && wl > 0) {
+            val hw0 = StrongFieldPhysics.photonEnergyEv(wl)
+            FilterTransmissionPlotCard(fundamentalPhotonEv = hw0)
         }
 
         FormulaCard(
             formulas = listOf(
                 "RABBITT sideband E_2q" to "2q ℏω₀ - Iₚ",
-                "RABBITT oscillation period" to "T_osc = π / ω₀ = T₀ / 2",
                 "Phase sensitivity dτ/dφ" to "1 / (2 ω₀)  [as/rad]",
                 "Streaking energy shift ΔE" to "-p₀ A(t) = -√(2 E_k) A(t)",
-                "Streaking slope dE_k/dt" to "p₀ E_IR(t)"
+                "Absorption length L_abs" to "1 / (N σ)",
+                "Optimal HHG medium" to "L_med ≥ 3 L_abs (Constant 1999)",
+                "XUV photons / pulse" to "E_pulse / (ℏω_XUV)"
             )
         )
     }

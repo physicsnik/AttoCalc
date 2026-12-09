@@ -3,14 +3,19 @@ package com.xx.attocalc.ui
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Apps
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material3.*
@@ -28,10 +33,16 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.xx.attocalc.R
+import com.xx.attocalc.data.AttoCalcSessionState
 import com.xx.attocalc.ui.components.AdBannerBar
+import com.xx.attocalc.ui.components.AllToolsBottomSheet
+import com.xx.attocalc.ui.components.AmoConstantsBottomSheet
+import com.xx.attocalc.ui.components.CalculatorTabInfo
+import com.xx.attocalc.ui.components.ExperimentPresetsBottomSheet
 import com.xx.attocalc.ui.tabs.*
 import com.xx.attocalc.ui.theme.AppThemeMode
 import com.xx.attocalc.ui.theme.StrongFieldTheme
+import kotlinx.coroutines.launch
 
 private const val PREFERENCES_NAME = "attocalc_preferences"
 private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
@@ -39,13 +50,14 @@ private const val KEY_THEME_MODE = "theme_mode"
 private const val KEY_CONFIRM_EXIT = "confirm_exit"
 private const val KEY_FONT_SCALE = "font_scale"
 
-private data class CalculatorTab(val title: String, val contentDescription: String)
-
 @Composable
 fun StrongFieldApp(onExitConfirmed: () -> Unit) {
     val context = LocalContext.current
     val preferences = remember(context) {
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
+    }
+    val sessionState = remember(preferences) {
+        AttoCalcSessionState(preferences)
     }
 
     var onboardingComplete by remember {
@@ -75,6 +87,7 @@ fun StrongFieldApp(onExitConfirmed: () -> Unit) {
                 )
             } else {
                 CalculatorHome(
+                    sessionState = sessionState,
                     themeMode = themeMode,
                     onThemeModeChange = { mode ->
                         preferences.edit().putString(KEY_THEME_MODE, mode.preferenceValue).apply()
@@ -105,6 +118,7 @@ fun StrongFieldApp(onExitConfirmed: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CalculatorHome(
+    sessionState: AttoCalcSessionState,
     themeMode: AppThemeMode,
     onThemeModeChange: (AppThemeMode) -> Unit,
     confirmExit: Boolean,
@@ -118,6 +132,23 @@ private fun CalculatorHome(
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     var showingSettings by rememberSaveable { mutableStateOf(false) }
     var showingExitConfirmation by rememberSaveable { mutableStateOf(false) }
+    var showingConstantsSheet by remember { mutableStateOf(false) }
+    var showingPresetsSheet by remember { mutableStateOf(false) }
+    var showingAllToolsSheet by remember { mutableStateOf(false) }
+
+    val tabs = remember {
+        listOf(
+            CalculatorTabInfo("Strong Field", "Strong field calculator", "Up, Keldysh, HHG cutoff, BSI & ADK yield"),
+            CalculatorTabInfo("Dispersion", "Dispersion calculator", "GDD/TOD stack, Sellmeier, grating & prism"),
+            CalculatorTabInfo("Transform Limit", "Transform limit calculator", "Pulse duration ↔ bandwidth (Gaussian & sech²)"),
+            CalculatorTabInfo("Pump-Probe", "Pump-probe calculator", "Delay stage translation & optical path"),
+            CalculatorTabInfo("Beam & Focus", "Beam and focus calculator", "Waist, lens focus, caustic & relativistic a₀"),
+            CalculatorTabInfo("Attosecond Science", "Attosecond science calculator", "RABBITT, streaking, gas jet HHG & XUV flux"),
+            CalculatorTabInfo("B-Integral", "B-integral calculator", "Nonlinear phase shift & critical power P_crit"),
+            CalculatorTabInfo("Spectrometers", "Spectrometer calibration calculator", "eTOF, VMI & XUV grazing grating"),
+            CalculatorTabInfo("Unit Converter", "Unit converter", "SI & atomic units (a.u.) conversion")
+        )
+    }
 
     BackHandler(enabled = showingSettings || confirmExit) {
         if (showingExitConfirmation) {
@@ -154,6 +185,30 @@ private fun CalculatorHome(
                     },
                     actions = {
                         if (!showingSettings) {
+                            IconButton(
+                                onClick = { showingPresetsSheet = true },
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Open saved experiment presets"
+                                }
+                            ) {
+                                Icon(Icons.Default.Bookmarks, contentDescription = null)
+                            }
+                            IconButton(
+                                onClick = { showingConstantsSheet = true },
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Open AMO physical constants reference"
+                                }
+                            ) {
+                                Icon(Icons.Default.Functions, contentDescription = null)
+                            }
+                            IconButton(
+                                onClick = { showingAllToolsSheet = true },
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Browse all calculator tools"
+                                }
+                            ) {
+                                Icon(Icons.Default.Apps, contentDescription = null)
+                            }
                             val (themeIcon, themeTint) = when (themeMode) {
                                 AppThemeMode.SYSTEM -> Icons.Default.BrightnessAuto to MaterialTheme.colorScheme.onSurface
                                 AppThemeMode.DARK -> Icons.Default.DarkMode to MaterialTheme.colorScheme.primary
@@ -213,12 +268,29 @@ private fun CalculatorHome(
                 )
             } else {
                 CalculatorContent(
+                    tabs = tabs,
+                    sessionState = sessionState,
                     selectedTab = selectedTab,
                     onTabSelected = { selectedTab = it },
                     modifier = Modifier.padding(padding)
                 )
             }
         }
+    }
+
+    if (showingConstantsSheet) {
+        AmoConstantsBottomSheet(onDismiss = { showingConstantsSheet = false })
+    }
+    if (showingPresetsSheet) {
+        ExperimentPresetsBottomSheet(sessionState = sessionState, onDismiss = { showingPresetsSheet = false })
+    }
+    if (showingAllToolsSheet) {
+        AllToolsBottomSheet(
+            tabs = tabs,
+            selectedTab = selectedTab,
+            onSelectTab = { selectedTab = it },
+            onDismiss = { showingAllToolsSheet = false }
+        )
     }
 
     if (showingExitConfirmation) {
@@ -242,20 +314,40 @@ private fun CalculatorHome(
 
 @Composable
 private fun CalculatorContent(
+    tabs: List<CalculatorTabInfo>,
+    sessionState: AttoCalcSessionState,
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val tabs = listOf(
-        CalculatorTab("Strong Field", "Strong field calculator"),
-        CalculatorTab("Dispersion", "Dispersion calculator"),
-        CalculatorTab("Transform Limit", "Transform limit calculator"),
-        CalculatorTab("Pump-Probe", "Pump-probe calculator"),
-        CalculatorTab("Beam & Focus", "Beam and focus calculator"),
-        CalculatorTab("Attosecond Science", "Attosecond science calculator"),
-        CalculatorTab("B-Integral", "B-integral calculator"),
-        CalculatorTab("Unit Converter", "Unit converter")
-    )
+    val pagerState = rememberPagerState(initialPage = selectedTab, pageCount = { tabs.size })
+    val chipScrollState = rememberScrollState()
+    val scope = rememberCoroutineScope()
+
+    // Sync pager -> selectedTab
+    LaunchedEffect(pagerState.currentPage) {
+        if (selectedTab != pagerState.currentPage) {
+            onTabSelected(pagerState.currentPage)
+        }
+    }
+
+    // Sync selectedTab -> pager
+    LaunchedEffect(selectedTab) {
+        if (pagerState.currentPage != selectedTab) {
+            pagerState.animateScrollToPage(selectedTab)
+        }
+        val approxOffset = (selectedTab * 160).coerceAtMost(chipScrollState.maxValue)
+        chipScrollState.animateScrollTo(approxOffset)
+    }
+
+    // Handle cross-tab jump requests (e.g., from Beam & Focus "Send to...")
+    LaunchedEffect(sessionState.requestedTabIndex) {
+        val target = sessionState.requestedTabIndex
+        if (target in tabs.indices) {
+            onTabSelected(target)
+            sessionState.requestedTabIndex = -1
+        }
+    }
 
     Column(
         modifier = modifier
@@ -266,14 +358,17 @@ private fun CalculatorContent(
         Row(
             Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(chipScrollState)
                 .selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             tabs.forEachIndexed { index, tab ->
                 FilterChip(
                     selected = selectedTab == index,
-                    onClick = { onTabSelected(index) },
+                    onClick = {
+                        onTabSelected(index)
+                        scope.launch { pagerState.animateScrollToPage(index) }
+                    },
                     label = { Text(tab.title, maxLines = 1) },
                     modifier = Modifier
                         .heightIn(min = 48.dp)
@@ -288,16 +383,23 @@ private fun CalculatorContent(
 
         HorizontalDivider()
 
-        Box(Modifier.fillMaxSize()) {
-            when (selectedTab) {
-                0 -> StrongFieldTab()
-                1 -> DispersionTab()
-                2 -> TransformLimitTab()
-                3 -> PumpProbeTab()
-                4 -> BeamFocusTab()
-                5 -> AttosecondScienceTab()
-                6 -> BIntegralTab()
-                7 -> UnitConverterTab()
+        HorizontalPager(
+            state = pagerState,
+            modifier = Modifier.fillMaxSize(),
+            beyondViewportPageCount = 1
+        ) { page ->
+            Box(Modifier.fillMaxSize()) {
+                when (page) {
+                    AttoCalcSessionState.TAB_STRONG_FIELD -> StrongFieldTab(sessionState)
+                    AttoCalcSessionState.TAB_DISPERSION -> DispersionTab(sessionState)
+                    AttoCalcSessionState.TAB_TRANSFORM_LIMIT -> TransformLimitTab(sessionState)
+                    AttoCalcSessionState.TAB_PUMP_PROBE -> PumpProbeTab()
+                    AttoCalcSessionState.TAB_BEAM_FOCUS -> BeamFocusTab(sessionState)
+                    AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE -> AttosecondScienceTab(sessionState)
+                    AttoCalcSessionState.TAB_B_INTEGRAL -> BIntegralTab(sessionState)
+                    AttoCalcSessionState.TAB_SPECTROMETER -> SpectrometerTab(sessionState)
+                    AttoCalcSessionState.TAB_UNIT_CONVERTER -> UnitConverterTab()
+                }
             }
         }
     }

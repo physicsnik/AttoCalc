@@ -9,7 +9,7 @@
     <string name="next_button">Next</string>
     <string name="get_started_button">Get started</string>
     <string name="onboarding_explore_title">Explore the calculators</string>
-    <string name="onboarding_explore_description">Choose from tools for strong-field physics, dispersion, pulse timing, beam focusing, attosecond science, nonlinear optics, and unit conversion. Swipe the calculator tabs to browse them.</string>
+    <string name="onboarding_explore_description">Choose from tools for strong-field physics, dispersion, pulse timing, beam focusing, attosecond science, nonlinear optics, spectrometer calibration, and unit conversion. Swipe the calculator tabs or pages to browse them.</string>
     <string name="onboarding_calculate_title">Enter values or use presets</string>
     <string name="onboarding_calculate_description">Enter your experimental parameters in a calculator. Where available, use quick presets for common laser wavelengths, gases, and optical materials.</string>
     <string name="onboarding_results_title">Use and share your results</string>

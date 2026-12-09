@@ -1,13 +1,25 @@
 package com.xx.attocalc.physics
 
+import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.atan
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.ln
 import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
+import kotlin.math.tan
 
 object StrongFieldPhysics {
+    const val ELECTRON_REST_ENERGY_EV = 510998.950
+    const val ELECTRON_MASS_KG = 9.1093837015e-31
+    const val ELEMENTARY_CHARGE_C = 1.602176634e-19
+    const val SPEED_OF_LIGHT_M_S = 299792458.0
+    const val BOLTZMANN_J_K = 1.380649e-23
+    const val VACUUM_PERMITTIVITY_F_M = 8.8541878128e-12
+    const val AVOGADRO_PER_MOL = 6.02214076e23
     const val HC_EV_NM = 1239.8419843320026
     const val AU_FIELD_VM = 5.14220675112e11
     const val INTENSITY_PER_AU_W_CM2 = 3.5094452e16
@@ -303,14 +315,26 @@ object StrongFieldPhysics {
         SellmeierCoefficients("SF11", 1.73759244, 0.013188707, 0.313747346, 0.0623068143, 1.89877871, 155.23629),
         SellmeierCoefficients("Magnesium Fluoride (MgF₂)", 0.48755108, 0.00186774, 0.39875031, 0.00891753, 2.3120353, 560.0125),
         SellmeierCoefficients("Lithium Fluoride (LiF) [Li 1976]", 0.92549, 0.07376 * 0.07376, 6.96747, 32.790 * 32.790, 0.0, 1.0),
+        SellmeierCoefficients("Sapphire (Al₂O₃, o-ray)", 1.4313493, 0.0052799261, 0.65054713, 0.0142382647, 5.3414021, 325.017834),
+        SellmeierCoefficients("Air (1 atm, 15 °C)", 0.05792105e-3, 238.0185.let { 1.0 / it }, 0.00167917e-3, 57.362.let { 1.0 / it }, 0.0, 1.0),
     )
 
     private fun refractiveIndexSellmeier(lamUm: Double, material: SellmeierCoefficients): Double {
+        if (material.name.startsWith("Air")) {
+            // Peck & Reeder (1972) dispersion formula for dry air at 15 °C, 1 atm
+            val invLam2 = 1.0 / (lamUm * lamUm)
+            val nMinus1 = (5791817.0 / (238.0185 - invLam2) + 167909.0 / (57.362 - invLam2)) * 1e-8
+            return 1.0 + nMinus1
+        }
         val lam2 = lamUm * lamUm
         val t1 = (material.b1 * lam2) / (lam2 - material.c1)
         val t2 = (material.b2 * lam2) / (lam2 - material.c2)
         val t3 = if (material.b3 != 0.0) (material.b3 * lam2) / (lam2 - material.c3) else 0.0
         return sqrt(1.0 + t1 + t2 + t3)
+    }
+
+    fun calculateRefractiveIndex(wavelengthNm: Double, material: SellmeierCoefficients): Double {
+        return refractiveIndexSellmeier(requirePositive(wavelengthNm) / 1000.0, material)
     }
 
     fun calculateGvdFromSellmeier(wavelengthNm: Double, material: SellmeierCoefficients): Double {
@@ -322,6 +346,30 @@ object StrongFieldPhysics {
         val d2nDlam2 = (nPlus - 2.0 * n + nMinus) / (h * h)
         val cUmFs = 0.299792458
         return (lamUm.pow(3.0) / (2.0 * Math.PI * cUmFs * cUmFs)) * d2nDlam2 * 1000.0
+    }
+
+    fun calculateTodFromSellmeier(wavelengthNm: Double, material: SellmeierCoefficients): Double {
+        val lamUm = requirePositive(wavelengthNm) / 1000.0
+        val h = 1e-4
+        val nP2 = refractiveIndexSellmeier(lamUm + 2.0 * h, material)
+        val nP1 = refractiveIndexSellmeier(lamUm + h, material)
+        val n0 = refractiveIndexSellmeier(lamUm, material)
+        val nM1 = refractiveIndexSellmeier(lamUm - h, material)
+        val nM2 = refractiveIndexSellmeier(lamUm - 2.0 * h, material)
+        val d2nDlam2 = (nP1 - 2.0 * n0 + nM1) / (h * h)
+        val d3nDlam3 = (nP2 - 2.0 * nP1 + 2.0 * nM1 - nM2) / (2.0 * h * h * h)
+        val cUmFs = 0.299792458
+        return -(lamUm.pow(4.0) / (4.0 * Math.PI * Math.PI * cUmFs.pow(3.0))) *
+            (3.0 * d2nDlam2 + lamUm * d3nDlam3) * 1000.0
+    }
+
+    fun calculateCepSlipRadPerMm(wavelengthNm: Double, material: SellmeierCoefficients): Double {
+        val lamUm = requirePositive(wavelengthNm) / 1000.0
+        val h = 1e-5
+        val n = refractiveIndexSellmeier(lamUm, material)
+        val dnDlam = (refractiveIndexSellmeier(lamUm + h, material) - refractiveIndexSellmeier(lamUm - h, material)) / (2.0 * h)
+        val ng = n - lamUm * dnDlam
+        return 2.0 * Math.PI * (ng - n) / (lamUm * 1e-3) // 1 mm = 1e3 um
     }
 
     data class DispersionResult(
@@ -547,6 +595,577 @@ object StrongFieldPhysics {
         MetallicFilter("Tin (Sn)", "15 - 24 eV", "N4,5 absorption edge; selects low-order harmonics"),
         MetallicFilter("Indium (In)", "11 - 16.5 eV", "Passband for VUV harmonics near threshold"),
         MetallicFilter("Silicon (Si)", "30 - 99 eV", "L2,3 absorption edge at 99 eV"),
+    )
+
+    // --- Interactive Curve Samplers ---
+    data class IonizationCurvePoint(
+        val timeFs: Double,
+        val normalizedEnvelope: Double,
+        val ionizationFraction: Double,
+    )
+
+    fun sampleAdkPulseCurve(
+        peakIntensityWcm2: Double,
+        pulseDurationFs: Double,
+        ionizationPotentialEv: Double,
+        residualCharge: Int = 1,
+        samples: Int = 80,
+    ): List<IonizationCurvePoint> {
+        val i0 = requireNonNegative(peakIntensityWcm2)
+        val tauFs = requirePositive(pulseDurationFs)
+        val ip = requirePositive(ionizationPotentialEv)
+        val tMinFs = -2.2 * tauFs
+        val tMaxFs = 2.2 * tauFs
+        val dtFs = (tMaxFs - tMinFs) / samples
+        val dtS = dtFs * 1e-15
+        val alpha = 4.0 * ln(2.0) / (tauFs * tauFs)
+        val result = ArrayList<IonizationCurvePoint>(samples + 1)
+        var integral = 0.0
+        var prevRate = 0.0
+        for (i in 0..samples) {
+            val tFs = tMinFs + i * dtFs
+            val env = exp(-alpha * tFs * tFs)
+            val rate = if (i0 > 0.0) adkRatePerSecond(i0 * env, ip, residualCharge) else 0.0
+            if (i > 0) {
+                integral += 0.5 * (prevRate + rate) * dtS
+            }
+            prevRate = rate
+            result.add(IonizationCurvePoint(tFs, env, 1.0 - exp(-integral)))
+        }
+        return result
+    }
+
+    data class BeamCausticPoint(
+        val zMm: Double,
+        val radiusUm: Double,
+    )
+
+    fun sampleBeamCaustic(
+        waistUm: Double,
+        rayleighLengthMm: Double,
+        steps: Int = 60,
+    ): List<BeamCausticPoint> {
+        val w0 = requirePositive(waistUm)
+        val zR = requirePositive(rayleighLengthMm)
+        val zMin = -2.2 * zR
+        val zMax = 2.2 * zR
+        val dz = (zMax - zMin) / steps
+        return (0..steps).map { i ->
+            val z = zMin + i * dz
+            val w = w0 * sqrt(1.0 + (z / zR) * (z / zR))
+            BeamCausticPoint(z, w)
+        }
+    }
+
+    fun metallicFilterTransmission(elementName: String, energyEv: Double): Double {
+        if (energyEv <= 0.0) return 0.0
+        return when {
+            elementName.startsWith("Aluminum") -> when {
+                energyEv < 15.0 -> (energyEv / 15.0).pow(3.0) * 0.05
+                energyEv <= 72.7 -> 0.58 * exp(-((energyEv - 45.0) / 55.0).pow(2.0)) + 0.12
+                else -> 0.03 * exp(-(energyEv - 72.7) / 18.0)
+            }
+            elementName.startsWith("Zirconium") -> when {
+                energyEv < 48.0 -> 0.02
+                energyEv in 48.0..60.0 -> 0.02 + 0.46 * ((energyEv - 48.0) / 12.0)
+                energyEv in 60.0..100.0 -> 0.52 * exp(-((energyEv - 82.0) / 28.0).pow(2.0))
+                else -> 0.08 * exp(-(energyEv - 100.0) / 25.0)
+            }
+            elementName.startsWith("Titanium") -> when {
+                energyEv < 24.0 -> 0.02
+                energyEv in 24.0..30.0 -> 0.02 + 0.36 * ((energyEv - 24.0) / 6.0)
+                energyEv in 30.0..45.0 -> 0.42
+                else -> 0.04 * exp(-(energyEv - 45.0) / 12.0)
+            }
+            elementName.startsWith("Tin") -> when {
+                energyEv < 13.0 -> 0.02
+                energyEv in 13.0..15.0 -> 0.02 + 0.42 * ((energyEv - 13.0) / 2.0)
+                energyEv in 15.0..24.0 -> 0.45 * exp(-((energyEv - 19.5) / 8.0).pow(2.0))
+                else -> 0.02
+            }
+            elementName.startsWith("Indium") -> when {
+                energyEv < 10.0 -> 0.01
+                energyEv in 10.0..16.5 -> 0.40 * exp(-((energyEv - 13.5) / 4.5).pow(2.0))
+                else -> 0.01
+            }
+            elementName.startsWith("Silicon") -> when {
+                energyEv < 25.0 -> 0.02
+                energyEv in 25.0..30.0 -> 0.02 + 0.45 * ((energyEv - 25.0) / 5.0)
+                energyEv in 30.0..99.0 -> 0.55 * exp(-((energyEv - 70.0) / 48.0).pow(2.0))
+                else -> 0.03
+            }
+            else -> 0.0
+        }.coerceIn(0.0, 1.0)
+    }
+
+    // --- Optics-to-Focus & Relativistic Scaling ---
+    data class OpticsFocusResult(
+        val waistRadiusUm: Double,
+        val waistDiameterUm: Double,
+        val beamDiameterFwhmUm: Double,
+        val rayleighLengthMm: Double,
+        val confocalParameterMm: Double,
+        val peakIntensityWcm2: Double,
+        val peakElectricFieldVm: Double,
+        val spotAreaCm2: Double,
+        val quiverAmplitudeAngstrom: Double,
+        val normalizedVectorPotentialA0: Double,
+        val averagePowerW: Double?,
+        val fNumber: Double,
+        val relativisticGamma: Double,
+        val relativisticUpEv: Double,
+        val criticalPlasmaDensityCm3: Double,
+    )
+
+    fun relativisticGamma(a0: Double): Double = sqrt(1.0 + 0.5 * a0 * a0)
+
+    fun relativisticPonderomotiveEnergyEv(a0: Double): Double =
+        ELECTRON_REST_ENERGY_EV * (relativisticGamma(a0) - 1.0)
+
+    fun criticalPlasmaDensityCm3(wavelengthNm: Double): Double {
+        val wlUm = requirePositive(wavelengthNm) / 1000.0
+        return 1.11485e21 / (wlUm * wlUm)
+    }
+
+    fun calculateGaussianBeamFromOptics(
+        wavelengthNm: Double,
+        pulseEnergyUj: Double,
+        pulseDurationFs: Double,
+        inputDiameter1e2Mm: Double,
+        focalLengthMm: Double,
+        mSquared: Double = 1.0,
+        repetitionRateKhz: Double? = null,
+    ): OpticsFocusResult {
+        val wlNm = requirePositive(wavelengthNm)
+        val wlMm = wlNm * 1e-6
+        val dInMm = requirePositive(inputDiameter1e2Mm)
+        val fMm = requirePositive(focalLengthMm)
+        val m2 = requirePositive(mSquared)
+        val wInMm = dInMm / 2.0
+
+        val waistMm = (m2 * wlMm * fMm) / (Math.PI * wInMm)
+        val waistUm = waistMm * 1000.0
+        val fwhmUm = waistUm * 1.17741002
+        val base = calculateGaussianBeam(wlNm, pulseEnergyUj, pulseDurationFs, fwhmUm)
+        val rayleighM2Mm = base.rayleighLengthMm / m2
+        val avgPower = repetitionRateKhz?.takeIf { it > 0.0 }?.let { pulseEnergyUj * it * 1e-3 }
+
+        val a0 = base.normalizedVectorPotentialA0
+        return OpticsFocusResult(
+            waistRadiusUm = waistUm,
+            waistDiameterUm = 2.0 * waistUm,
+            beamDiameterFwhmUm = fwhmUm,
+            rayleighLengthMm = rayleighM2Mm,
+            confocalParameterMm = 2.0 * rayleighM2Mm,
+            peakIntensityWcm2 = base.peakIntensityWcm2,
+            peakElectricFieldVm = base.peakElectricFieldVm,
+            spotAreaCm2 = base.spotAreaCm2,
+            quiverAmplitudeAngstrom = base.quiverAmplitudeAngstrom,
+            normalizedVectorPotentialA0 = a0,
+            averagePowerW = avgPower,
+            fNumber = fMm / dInMm,
+            relativisticGamma = relativisticGamma(a0),
+            relativisticUpEv = relativisticPonderomotiveEnergyEv(a0),
+            criticalPlasmaDensityCm3 = criticalPlasmaDensityCm3(wlNm),
+        )
+    }
+
+    // --- Multi-Element Dispersion Stack & Compressors ---
+    data class OpticalStackItem(
+        val material: SellmeierCoefficients,
+        val thicknessMm: Double,
+    )
+
+    data class BeamlineDispersionResult(
+        val initialDurationFs: Double,
+        val totalGddFs2: Double,
+        val totalTodFs3: Double,
+        val totalCepSlipRad: Double,
+        val broadenedDurationFs: Double,
+        val stretchFactor: Double,
+        val chirpParameterC: Double,
+    )
+
+    fun calculateBeamlineDispersion(
+        initialDurationFs: Double,
+        wavelengthNm: Double,
+        elements: List<OpticalStackItem>,
+    ): BeamlineDispersionResult {
+        val tau0 = requirePositive(initialDurationFs)
+        val wl = requirePositive(wavelengthNm)
+        var totalGdd = 0.0
+        var totalTod = 0.0
+        var totalCep = 0.0
+        for (item in elements) {
+            if (item.thicknessMm > 0.0) {
+                totalGdd += calculateGvdFromSellmeier(wl, item.material) * item.thicknessMm
+                totalTod += calculateTodFromSellmeier(wl, item.material) * item.thicknessMm
+                totalCep += calculateCepSlipRadPerMm(wl, item.material) * item.thicknessMm
+            }
+        }
+        val disp = calculateDispersion(tau0, totalGdd, null)
+        return BeamlineDispersionResult(
+            initialDurationFs = tau0,
+            totalGddFs2 = totalGdd,
+            totalTodFs3 = totalTod,
+            totalCepSlipRad = totalCep,
+            broadenedDurationFs = disp.broadenedDurationFs,
+            stretchFactor = disp.stretchFactor,
+            chirpParameterC = disp.chirpParameterC,
+        )
+    }
+
+    data class GratingCompressorResult(
+        val diffractedAngleDeg: Double,
+        val littrowAngleDeg: Double,
+        val gddFs2: Double,
+        val todFs3: Double,
+        val passes: Int,
+    )
+
+    fun calculateTreacyGratingCompressor(
+        wavelengthNm: Double,
+        grooveDensityLinesPerMm: Double,
+        incidenceAngleDeg: Double,
+        perpendicularSeparationMm: Double,
+        doublePass: Boolean = true,
+    ): GratingCompressorResult {
+        val wlUm = requirePositive(wavelengthNm) / 1000.0
+        val linesMm = requirePositive(grooveDensityLinesPerMm)
+        val dUm = 1000.0 / linesMm
+        val sepUm = requirePositive(perpendicularSeparationMm) * 1000.0
+        val thetaIRad = Math.toRadians(incidenceAngleDeg)
+        val sinThetaD = (wlUm / dUm) - sin(thetaIRad)
+        require(abs(sinThetaD) < 0.9999) { "No real diffraction order for these grating parameters." }
+        val thetaDRad = kotlin.math.asin(sinThetaD)
+        val cosThetaD = cos(thetaDRad)
+        val cUmFs = 0.299792458
+
+        val passes = if (doublePass) 2 else 1
+        val gdd1 = -(wlUm.pow(3.0) * sepUm) / (2.0 * Math.PI * cUmFs * cUmFs * dUm * dUm * cosThetaD.pow(3.0))
+        val tod1 = -gdd1 * (3.0 * wlUm / (2.0 * Math.PI * cUmFs)) * (1.0 + (wlUm * sinThetaD) / (dUm * cosThetaD * cosThetaD))
+        val sinLittrow = (wlUm / (2.0 * dUm)).coerceIn(-0.9999, 0.9999)
+
+        return GratingCompressorResult(
+            diffractedAngleDeg = Math.toDegrees(thetaDRad),
+            littrowAngleDeg = Math.toDegrees(kotlin.math.asin(sinLittrow)),
+            gddFs2 = gdd1 * passes,
+            todFs3 = tod1 * passes,
+            passes = passes,
+        )
+    }
+
+    data class PrismCompressorResult(
+        val gddFs2: Double,
+        val geometricGddFs2: Double,
+        val materialGddFs2: Double,
+        val brewsterAngleDeg: Double,
+    )
+
+    fun calculatePrismCompressor(
+        wavelengthNm: Double,
+        material: SellmeierCoefficients,
+        apexToApexSeparationMm: Double,
+        glassInsertionMm: Double,
+        doublePass: Boolean = true,
+    ): PrismCompressorResult {
+        val wlUm = requirePositive(wavelengthNm) / 1000.0
+        val h = 1e-5
+        val n = refractiveIndexSellmeier(wlUm, material)
+        val dnDlam = (refractiveIndexSellmeier(wlUm + h, material) - refractiveIndexSellmeier(wlUm - h, material)) / (2.0 * h)
+        val sepUm = requirePositive(apexToApexSeparationMm) * 1000.0
+        val insMm = requireNonNegative(glassInsertionMm)
+        val cUmFs = 0.299792458
+        val passFactor = if (doublePass) 1.0 else 0.5
+        // Double-pass Brewster prism pair: GDD = (lambda^3 / (2*pi*c^2)) * (-4 * L_p * (dn/dlambda)^2) + e * k''
+        val geoGdd = passFactor * (wlUm.pow(3.0) / (2.0 * Math.PI * cUmFs * cUmFs)) * (-4.0 * sepUm * dnDlam * dnDlam)
+        val matGdd = passFactor * calculateGvdFromSellmeier(wavelengthNm, material) * insMm
+        return PrismCompressorResult(
+            gddFs2 = geoGdd + matGdd,
+            geometricGddFs2 = geoGdd,
+            materialGddFs2 = matGdd,
+            brewsterAngleDeg = Math.toDegrees(atan(n)),
+        )
+    }
+
+    // --- Gas Jet, HHG Phase-Matching & XUV Flux ---
+    data class HhgGasTarget(
+        val name: String,
+        val deltaPerAtm: Double,
+        val typicalCrossSectionMb: Double,
+    )
+
+    val hhgGasTargets = listOf(
+        HhgGasTarget("Helium (He)", 3.5e-5, 2.5),
+        HhgGasTarget("Neon (Ne)", 6.7e-5, 7.0),
+        HhgGasTarget("Argon (Ar)", 2.8e-4, 22.0),
+        HhgGasTarget("Krypton (Kr)", 4.3e-4, 28.0),
+        HhgGasTarget("Xenon (Xe)", 7.0e-4, 30.0),
+    )
+
+    data class GasJetPhaseMatchingResult(
+        val numberDensityCm3: Double,
+        val absorptionLengthMm: Double,
+        val optimalMediumLengthMm: Double,
+        val coherenceLengthMm: Double,
+        val phaseMismatchPerMm: Double,
+        val criticalIonizationPercent: Double,
+        val regimeNote: String,
+    )
+
+    fun calculateGasJetPhaseMatching(
+        wavelengthNm: Double,
+        harmonicOrder: Int,
+        pressureMbar: Double,
+        temperatureK: Double,
+        ionizationFractionPercent: Double,
+        deltaPerAtm: Double,
+        crossSectionMb: Double,
+        rayleighLengthMm: Double? = null,
+    ): GasJetPhaseMatchingResult {
+        val wlM = requirePositive(wavelengthNm) * 1e-9
+        val q = requirePositive(harmonicOrder.toDouble()).toInt()
+        val pPa = requirePositive(pressureMbar) * 100.0
+        val tempK = requirePositive(temperatureK)
+        val eta = (ionizationFractionPercent / 100.0).coerceIn(0.0, 1.0)
+        val sigmaM2 = requirePositive(crossSectionMb) * 1e-22 // 1 Mb = 10^-18 cm^2 = 10^-22 m^2
+
+        val densityM3 = pPa / (BOLTZMANN_J_K * tempK)
+        val densityCm3 = densityM3 * 1e-6
+
+        val lAbsMm = (1.0 / (densityM3 * sigmaM2)) * 1000.0
+        val lOptMm = 3.0 * lAbsMm
+
+        val pAtm = pPa / 101325.0
+        val reM = 2.8179403262e-15
+        val nAtmM3 = 2.6867811e25
+        val neutralTerm = (1.0 - eta) * deltaPerAtm
+        val plasmaTerm = eta * (reM * nAtmM3 * wlM * wlM) / (2.0 * Math.PI)
+        val deltaKDispPerM = (2.0 * Math.PI * q / wlM) * pAtm * (neutralTerm - plasmaTerm)
+        val deltaKGouyPerM = if (rayleighLengthMm != null && rayleighLengthMm > 0.0) {
+            -q / (rayleighLengthMm * 1e-3)
+        } else 0.0
+        val totalDeltaKPerMm = (deltaKDispPerM + deltaKGouyPerM) * 1e-3
+        val lCohMm = if (abs(totalDeltaKPerMm) > 1e-9) Math.PI / abs(totalDeltaKPerMm) else 1e6
+
+        val critEta = calculateCriticalIonization(wavelengthNm, deltaPerAtm).criticalIonizationPercent
+        val note = when {
+            lCohMm >= 3.0 * lAbsMm -> "Absorption-limited (L_coh ≫ L_abs): Optimal HHG yield achieved at L_med ≈ 3 L_abs."
+            lCohMm < lAbsMm -> "Phase-mismatch limited (L_coh < L_abs): Adjust pressure, focus, or ionization to lengthen L_coh."
+            else -> "Balanced regime: Medium length between L_coh and 3 L_abs optimizes harmonic buildup."
+        }
+
+        return GasJetPhaseMatchingResult(
+            numberDensityCm3 = densityCm3,
+            absorptionLengthMm = lAbsMm,
+            optimalMediumLengthMm = lOptMm,
+            coherenceLengthMm = lCohMm,
+            phaseMismatchPerMm = totalDeltaKPerMm,
+            criticalIonizationPercent = critEta,
+            regimeNote = note,
+        )
+    }
+
+    data class XuvFluxResult(
+        val photonEnergyEv: Double,
+        val xuvWavelengthNm: Double,
+        val pulseEnergyNj: Double,
+        val photonsPerPulse: Double,
+        val photonsPerSecond: Double?,
+        val averagePowerUw: Double?,
+    )
+
+    fun calculateXuvFluxFromEnergy(
+        photonEnergyEv: Double,
+        pulseEnergyNj: Double,
+        repetitionRateKhz: Double? = null,
+    ): XuvFluxResult {
+        val eEv = requirePositive(photonEnergyEv)
+        val eNj = requirePositive(pulseEnergyNj)
+        val eJ = eNj * 1e-9
+        val photonJ = eEv * ELEMENTARY_CHARGE_C
+        val photons = eJ / photonJ
+        val repHz = repetitionRateKhz?.takeIf { it > 0.0 }?.times(1000.0)
+        return XuvFluxResult(
+            photonEnergyEv = eEv,
+            xuvWavelengthNm = wavelengthNmFromEv(eEv),
+            pulseEnergyNj = eNj,
+            photonsPerPulse = photons,
+            photonsPerSecond = repHz?.let { photons * it },
+            averagePowerUw = repHz?.let { eJ * it * 1e6 },
+        )
+    }
+
+    fun calculateXuvFluxFromPhotons(
+        photonEnergyEv: Double,
+        photonsPerPulse: Double,
+        repetitionRateKhz: Double? = null,
+    ): XuvFluxResult {
+        val eEv = requirePositive(photonEnergyEv)
+        val photons = requirePositive(photonsPerPulse)
+        val eJ = photons * eEv * ELEMENTARY_CHARGE_C
+        return calculateXuvFluxFromEnergy(eEv, eJ * 1e9, repetitionRateKhz)
+    }
+
+    // --- Spectrometer & Detector Calibration (eTOF, VMI, XUV Grating) ---
+    data class EtofResult(
+        val kineticEnergyEv: Double,
+        val driftEnergyEv: Double,
+        val flightTimeNs: Double,
+        val velocityKmS: Double,
+        val energyResolutionEv: Double?,
+        val relativeResolutionPercent: Double?,
+    )
+
+    fun calculateEtofFromEnergy(
+        kineticEnergyEv: Double,
+        driftLengthM: Double,
+        biasVoltageV: Double = 0.0,
+        timeResolutionNs: Double? = null,
+    ): EtofResult {
+        val ke = requireNonNegative(kineticEnergyEv)
+        val len = requirePositive(driftLengthM)
+        val eDrift = ke + biasVoltageV
+        require(eDrift > 0.0) { "Retardation bias exceeds electron kinetic energy (electron cannot reach detector)." }
+        val vMs = sqrt((2.0 * eDrift * ELEMENTARY_CHARGE_C) / ELECTRON_MASS_KG)
+        val tNs = (len / vMs) * 1e9
+        val dE = timeResolutionNs?.takeIf { it > 0.0 }?.let { dt -> 2.0 * eDrift * (dt / tNs) }
+        val rel = dE?.let { (it / eDrift) * 100.0 }
+        return EtofResult(
+            kineticEnergyEv = ke,
+            driftEnergyEv = eDrift,
+            flightTimeNs = tNs,
+            velocityKmS = vMs / 1000.0,
+            energyResolutionEv = dE,
+            relativeResolutionPercent = rel,
+        )
+    }
+
+    fun calculateEtofFromFlightTime(
+        flightTimeNs: Double,
+        driftLengthM: Double,
+        biasVoltageV: Double = 0.0,
+        timeResolutionNs: Double? = null,
+    ): EtofResult {
+        val tNs = requirePositive(flightTimeNs)
+        val len = requirePositive(driftLengthM)
+        val vMs = len / (tNs * 1e-9)
+        val eDrift = (0.5 * ELECTRON_MASS_KG * vMs * vMs) / ELEMENTARY_CHARGE_C
+        val ke = eDrift - biasVoltageV
+        val dE = timeResolutionNs?.takeIf { it > 0.0 }?.let { dt -> 2.0 * eDrift * (dt / tNs) }
+        val rel = dE?.let { (it / eDrift) * 100.0 }
+        return EtofResult(
+            kineticEnergyEv = ke,
+            driftEnergyEv = eDrift,
+            flightTimeNs = tNs,
+            velocityKmS = vMs / 1000.0,
+            energyResolutionEv = dE,
+            relativeResolutionPercent = rel,
+        )
+    }
+
+    data class VmiResult(
+        val kineticEnergyEv: Double,
+        val hitRadiusMm: Double,
+        val velocityKmS: Double,
+        val momentumAu: Double,
+    )
+
+    fun calculateVmiFromEnergy(
+        kineticEnergyEv: Double,
+        repellerVoltageV: Double,
+        driftLengthMm: Double,
+        geometryFactor: Double = 1.15,
+    ): VmiResult {
+        val ke = requireNonNegative(kineticEnergyEv)
+        val vRep = requirePositive(abs(repellerVoltageV))
+        val lenMm = requirePositive(driftLengthMm)
+        val g = requirePositive(geometryFactor)
+        val radiusMm = g * lenMm * sqrt(ke / vRep)
+        val vMs = sqrt((2.0 * ke * ELEMENTARY_CHARGE_C) / ELECTRON_MASS_KG)
+        val pAu = sqrt(2.0 * (ke / HARTREE_EV))
+        return VmiResult(ke, radiusMm, vMs / 1000.0, pAu)
+    }
+
+    fun calculateVmiFromRadius(
+        hitRadiusMm: Double,
+        repellerVoltageV: Double,
+        driftLengthMm: Double,
+        geometryFactor: Double = 1.15,
+    ): VmiResult {
+        val rMm = requireNonNegative(hitRadiusMm)
+        val vRep = requirePositive(abs(repellerVoltageV))
+        val lenMm = requirePositive(driftLengthMm)
+        val g = requirePositive(geometryFactor)
+        val ratio = rMm / (g * lenMm)
+        val ke = vRep * ratio * ratio
+        val vMs = sqrt((2.0 * ke * ELEMENTARY_CHARGE_C) / ELECTRON_MASS_KG)
+        val pAu = sqrt(2.0 * (ke / HARTREE_EV))
+        return VmiResult(ke, rMm, vMs / 1000.0, pAu)
+    }
+
+    data class XuvGratingResult(
+        val photonEnergyEv: Double,
+        val wavelengthNm: Double,
+        val grazingOutAngleDeg: Double,
+        val deflectionFromZeroOrderDeg: Double,
+        val detectorPositionMm: Double,
+        val linearDispersionNmPerMm: Double,
+    )
+
+    fun calculateXuvGrazingGrating(
+        wavelengthNm: Double,
+        grooveDensityLinesPerMm: Double,
+        grazingIncidenceDeg: Double,
+        diffractionOrder: Int = 1,
+        detectorDistanceMm: Double = 235.0,
+    ): XuvGratingResult {
+        val wlNm = requirePositive(wavelengthNm)
+        val dNm = 1e6 / requirePositive(grooveDensityLinesPerMm)
+        val thetaInRad = Math.toRadians(grazingIncidenceDeg)
+        val cosThetaOut = cos(thetaInRad) - (diffractionOrder * wlNm) / dNm
+        require(cosThetaOut in -0.9999..0.9999) { "Wavelength is outside the grating diffraction range." }
+        val thetaOutRad = acos(cosThetaOut)
+        val deflectionRad = thetaOutRad - thetaInRad
+        val lDet = requirePositive(detectorDistanceMm)
+        val yMm = lDet * tan(deflectionRad)
+        // d(lambda)/dy = (d * sin(thetaOut)) / (m * L_det / cos^2(deflection))
+        val angularDispRadPerNm = abs(diffractionOrder) / (dNm * sin(thetaOutRad).coerceAtLeast(1e-6))
+        val dyDlamMmPerNm = lDet * angularDispRadPerNm / (cos(deflectionRad).pow(2.0).coerceAtLeast(1e-6))
+        return XuvGratingResult(
+            photonEnergyEv = photonEnergyEv(wlNm),
+            wavelengthNm = wlNm,
+            grazingOutAngleDeg = Math.toDegrees(thetaOutRad),
+            deflectionFromZeroOrderDeg = Math.toDegrees(deflectionRad),
+            detectorPositionMm = yMm,
+            linearDispersionNmPerMm = 1.0 / dyDlamMmPerNm,
+        )
+    }
+
+    // --- Fundamental AMO Constants Reference ---
+    data class AmoConstant(
+        val symbol: String,
+        val name: String,
+        val valueDisplay: String,
+        val unit: String,
+        val copyValue: String,
+    )
+
+    val amoConstants = listOf(
+        AmoConstant("E_h", "Hartree energy (1 a.u.)", "27.211386", "eV", "27.211386245981"),
+        AmoConstant("a₀", "Bohr radius (1 a.u. length)", "0.529177", "Å", "0.5291772109"),
+        AmoConstant("τ_a.u.", "Atomic unit of time", "24.188843", "as", "24.188843265864"),
+        AmoConstant("E_a.u.", "Atomic unit of electric field", "5.142207e11", "V/m", "5.14220675112e11"),
+        AmoConstant("I_a.u.", "Atomic unit of intensity", "3.509445e16", "W/cm²", "3.5094452e16"),
+        AmoConstant("hc", "Photon energy-wavelength product", "1239.8420", "eV·nm", "1239.8419843320026"),
+        AmoConstant("c", "Speed of light in vacuum", "299792458", "m/s", "299792458"),
+        AmoConstant("h", "Planck constant", "4.135668e-15", "eV·s", "4.135667696e-15"),
+        AmoConstant("m_e c²", "Electron rest energy", "510998.95", "eV", "510998.950"),
+        AmoConstant("m_e", "Electron mass", "9.109384e-31", "kg", "9.1093837015e-31"),
+        AmoConstant("e", "Elementary charge", "1.602177e-19", "C", "1.602176634e-19"),
+        AmoConstant("ε₀", "Vacuum electric permittivity", "8.854188e-12", "F/m", "8.8541878128e-12"),
+        AmoConstant("k_B", "Boltzmann constant", "1.380649e-23", "J/K", "1.380649e-23"),
+        AmoConstant("N_A", "Avogadro constant", "6.022141e23", "mol⁻¹", "6.02214076e23"),
     )
 
     private fun requirePositive(value: Double): Double {
