@@ -3,12 +3,15 @@ package com.xx.attocalc.ui
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.StarRate
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -99,6 +102,30 @@ fun SettingsScreen(
         ) {
             Text(stringResource(R.string.show_tutorial))
         }
+
+        HorizontalDivider()
+
+        Text(stringResource(R.string.feedback_heading), style = MaterialTheme.typography.titleMedium)
+        OutlinedButton(
+            onClick = { rateApp(context) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            Icon(Icons.Default.StarRate, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.rate_app))
+        }
+        OutlinedButton(
+            onClick = { sendFeedback(context) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            Icon(Icons.Default.Email, contentDescription = null)
+            Spacer(Modifier.width(8.dp))
+            Text(stringResource(R.string.send_feedback))
+        }
     }
 }
 
@@ -150,5 +177,40 @@ private fun shareApp(context: Context) {
         context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_app)))
     } catch (exception: ActivityNotFoundException) {
         Toast.makeText(context, R.string.share_unavailable, Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun rateApp(context: Context) {
+    val packageName = context.packageName
+    val playStoreIntent = Intent(
+        Intent.ACTION_VIEW,
+        Uri.parse("market://details?id=$packageName")
+    )
+    try {
+        context.startActivity(playStoreIntent)
+    } catch (exception: ActivityNotFoundException) {
+        val webIntent = Intent(
+            Intent.ACTION_VIEW,
+            Uri.parse("https://play.google.com/store/apps/details?id=$packageName")
+        )
+        try {
+            context.startActivity(webIntent)
+        } catch (webException: ActivityNotFoundException) {
+            Toast.makeText(context, R.string.rating_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+}
+
+private fun sendFeedback(context: Context) {
+    val emailIntent = Intent(
+        Intent.ACTION_SENDTO,
+        Uri.parse("mailto:physicsnik@gmail.com")
+    ).apply {
+        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.feedback_email_subject))
+    }
+    try {
+        context.startActivity(emailIntent)
+    } catch (exception: ActivityNotFoundException) {
+        Toast.makeText(context, R.string.email_unavailable, Toast.LENGTH_SHORT).show()
     }
 }

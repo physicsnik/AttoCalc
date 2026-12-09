@@ -28,6 +28,12 @@
     <string name="confirm_exit_title">Confirm before exiting</string>
     <string name="confirm_exit_description">Ask before closing the app from the calculator screen.</string>
     <string name="support_heading">Help &amp; sharing</string>
+    <string name="feedback_heading">Rate &amp; feedback</string>
+    <string name="rate_app">Rate AttoCalc</string>
+    <string name="send_feedback">Send feedback by email</string>
+    <string name="feedback_email_subject">AttoCalc feedback</string>
+    <string name="rating_unavailable">Could not open the Play Store or a web browser.</string>
+    <string name="email_unavailable">No email app is available on this device.</string>
     <string name="share_app">Share AttoCalc</string>
     <string name="share_app_message">Explore AttoCalc, a toolkit for AMO and strong-field physics: %1$s</string>
     <string name="share_unavailable">No app is available to share this link.</string>
