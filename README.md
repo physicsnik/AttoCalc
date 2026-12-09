@@ -2,7 +2,9 @@
 
 **AttoCalc** is a modern, comprehensive offline Android calculator and toolkit for **Atomic, Molecular, and Optical (AMO) Physics, Strong-Field Laser Science, and Attosecond Physics**, built with Kotlin and Jetpack Compose.
 
-## 🛠️ Features & Tools (4x2 Grid Layout)
+## 🛠️ Features & Tools
+
+The eight calculators are available from a horizontally scrollable tab bar. The app also includes a first-run introduction and settings for light/dark/system themes, adjustable text size, exit confirmation, replaying the introduction, and sharing AttoCalc.
 
 1. **Strong Field**:
    - Photon energy, frequency, optical period, and minimum photon order.
@@ -59,4 +61,3 @@
 - [Privacy Policy](privacy.html)
 - [Terms of Service](terms.html)
 - Contact / Support: [physicsnik@gmail.com](mailto:physicsnik@gmail.com)
-

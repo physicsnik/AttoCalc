@@ -133,7 +133,7 @@ fun ResultsCard(
                             clipboardManager.setText(AnnotatedString(textToCopy))
                             Toast.makeText(context, "Results copied to clipboard", Toast.LENGTH_SHORT).show()
                         },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.ContentCopy,
@@ -164,7 +164,7 @@ fun ResultsCard(
                                 context.startActivity(shareIntent)
                             }
                         },
-                        modifier = Modifier.size(32.dp)
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Default.Share,

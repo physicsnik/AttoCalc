@@ -1,1 +1,35 @@
-<resources><string name="app_name">AttoCalc</string></resources>
+<resources>
+    <string name="app_name">AttoCalc</string>
+    <string name="settings_title">Settings</string>
+    <string name="exit_confirmation_title">Exit AttoCalc?</string>
+    <string name="exit_confirmation_message">Are you sure you want to close AttoCalc?</string>
+    <string name="exit_button">Exit</string>
+    <string name="cancel_button">Cancel</string>
+    <string name="skip_button">Skip</string>
+    <string name="next_button">Next</string>
+    <string name="get_started_button">Get started</string>
+    <string name="onboarding_explore_title">Explore the calculators</string>
+    <string name="onboarding_explore_description">Choose from tools for strong-field physics, dispersion, pulse timing, beam focusing, attosecond science, nonlinear optics, and unit conversion. Swipe the calculator tabs to browse them.</string>
+    <string name="onboarding_calculate_title">Enter values or use presets</string>
+    <string name="onboarding_calculate_description">Enter your experimental parameters in a calculator. Where available, use quick presets for common laser wavelengths, gases, and optical materials.</string>
+    <string name="onboarding_results_title">Use and share your results</string>
+    <string name="onboarding_results_description">Review calculated values and the reference formulas. Use the copy and share controls on result cards to take your results with you.</string>
+    <string name="onboarding_page_indicator">%1$d of %2$d</string>
+    <string name="appearance_heading">Accessibility</string>
+    <string name="theme_changed_message">Theme: %1$s</string>
+    <string name="toggle_theme_mode_description">Toggle theme mode. Current theme: %1$s</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="text_size_label">Text size: %1$d%%</string>
+    <string name="text_size_description">Adjust app text size. This does not change your device-wide text setting.</string>
+    <string name="text_size_accessibility">Text size %1$d percent</string>
+    <string name="behavior_heading">Behavior</string>
+    <string name="confirm_exit_title">Confirm before exiting</string>
+    <string name="confirm_exit_description">Ask before closing the app from the calculator screen.</string>
+    <string name="support_heading">Help &amp; sharing</string>
+    <string name="share_app">Share AttoCalc</string>
+    <string name="share_app_message">Explore AttoCalc, a toolkit for AMO and strong-field physics: %1$s</string>
+    <string name="share_unavailable">No app is available to share this link.</string>
+    <string name="show_tutorial">Show introduction again</string>
+</resources>

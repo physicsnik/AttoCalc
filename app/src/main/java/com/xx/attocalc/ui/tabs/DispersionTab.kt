@@ -45,7 +45,7 @@ fun DispersionTab() {
             SegmentedButton(selected = dispersionModeIndex == 0, onClick = { dispersionModeIndex = 0 }, shape = SegmentedButtonDefaults.itemShape(0, 2)) {
                 Text("Direct GDD")
             }
-            SegmentedButton(selected = dispersionModeIndex == 1, onClick = { dispersionModeIndex == 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
+            SegmentedButton(selected = dispersionModeIndex == 1, onClick = { dispersionModeIndex = 1 }, shape = SegmentedButtonDefaults.itemShape(1, 2)) {
                 Text("Material Sellmeier GVD")
             }
         }

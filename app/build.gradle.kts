@@ -1,7 +1,50 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+val localProperties = Properties().apply {
+    val propertiesFile = rootProject.file("local.properties")
+    if (propertiesFile.isFile) {
+        propertiesFile.inputStream().use { load(it) }
+    }
+}
+
+fun releaseProperty(gradleProperty: String, environmentVariable: String, localProperty: String): String? =
+    providers.gradleProperty(gradleProperty)
+        .orElse(providers.environmentVariable(environmentVariable))
+        .orElse(localProperties.getProperty(localProperty) ?: "")
+        .orNull
+        ?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = releaseProperty(
+    "attocalcReleaseStoreFile",
+    "ATTOCALC_RELEASE_STORE_FILE",
+    "attocalc.release.storeFile"
+)
+val releaseStorePassword = releaseProperty(
+    "attocalcReleaseStorePassword",
+    "ATTOCALC_RELEASE_STORE_PASSWORD",
+    "attocalc.release.storePassword"
+)
+val releaseKeyAlias = releaseProperty(
+    "attocalcReleaseKeyAlias",
+    "ATTOCALC_RELEASE_KEY_ALIAS",
+    "attocalc.release.keyAlias"
+)
+val releaseKeyPassword = releaseProperty(
+    "attocalcReleaseKeyPassword",
+    "ATTOCALC_RELEASE_KEY_PASSWORD",
+    "attocalc.release.keyPassword"
+)
+val hasReleaseSigning = listOf(
+    releaseStoreFile,
+    releaseStorePassword,
+    releaseKeyAlias,
+    releaseKeyPassword
+).all { it != null }
 
 android {
     namespace = "com.xx.attocalc"
@@ -11,25 +54,29 @@ android {
         applicationId = "com.xx.attocalc"
         minSdk = 26
         targetSdk = 36
-        versionCode = 43
-        versionName = "1.0.40"
+        versionCode = 45
+        versionName = "1.0.42"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
     }
 
-    signingConfigs {
-        create("release") {
-            storeFile = file("../attocalc-release.jks")
-            storePassword = "attocalc-release-key"
-            keyAlias = "attocalc-alias"
-            keyPassword = "attocalc-release-key"
+    if (hasReleaseSigning) {
+        signingConfigs {
+            create("release") {
+                storeFile = project.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword!!
+                keyAlias = releaseKeyAlias!!
+                keyPassword = releaseKeyPassword!!
+            }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -45,6 +92,16 @@ android {
     }
     buildFeatures { compose = true; buildConfig = true }
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+}
+
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "bundleRelease") {
+        doFirst {
+            check(hasReleaseSigning) {
+                "Release signing is not configured. Set ATTOCALC_RELEASE_* environment variables, Gradle properties, or local.properties."
+            }
+        }
+    }
 }
 
 dependencies {
