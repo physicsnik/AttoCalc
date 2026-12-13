@@ -18,7 +18,7 @@
 
 1. **Attosecond Streaking**: Vector potential ($A_0$), max energy shift ($\Delta E$), streaking slope ($dE_k/dt$), and an interactive 2D delay–energy trace simulator with customizable IR pulse duration in fs or optical cycles. Export traces as PNG plots or CSV data.
 2. **RABBITT**: Sideband photoelectron spectrum ($E_{2q}$, $E_k$, $T_{\text{osc}}$, phase-to-delay sensitivity in as/rad), and phase-controlled energy-versus-delay trace simulation.
-3. **Gas Jet & HHG Phase Matching**: Gas number density $N(P,T)$, absorption length ($L_{\text{abs}}$), optimal medium length ($3L_{\text{abs}}$), coherence length ($L_{\text{coh}}$ with neutral, plasma, & Gouy mismatch terms), critical ionization ($\eta_{\text{crit}}$), and log-scaled pressure diagnostic plot.
+3. **HHG Phase Matching**: Gas number density $N(P,T)$, absorption length ($L_{\text{abs}}$), optimal medium length ($3L_{\text{abs}}$), coherence length ($L_{\text{coh}}$ with neutral, plasma, & Gouy mismatch terms), critical ionization ($\eta_{\text{crit}}$), and log-scaled pressure diagnostic plot.
 4. **Filter Transmission**: Interactive metal foil filter stack transmission $T(E)$ (10–120 eV) overlaying high-harmonic combs (Al, Zr, Ti, Sn, In, Mg, Si, C).
 5. **XUV Photon Flux**: Bidirectional conversion between XUV pulse energy and photon count, calculating photon flux (ph/s) and average power.
 6. **Strong Field Physics**: Ponderomotive energy ($U_p$), Keldysh parameter ($\gamma$) with interactive Keldysh Gauge, direct ($2U_p$), rescattering ($10U_p$), and HHG cutoff ($I_p + 3.17 U_p$), BSI threshold ($E_{\text{crit}}, I_{\text{crit}}$), ADK tunneling rate ($w_{\text{ADK}}$), pulse-integrated yield ($\eta_{\text{pulse}}$), and ADK yield $\eta(t)$ envelope plot.

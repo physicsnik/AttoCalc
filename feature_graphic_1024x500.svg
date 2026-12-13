@@ -66,12 +66,12 @@
             <text x="110" y="24" font-family="sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">RABBITT &amp; Streaking</text>
 
             <!-- Tag 2 -->
-            <rect x="232" y="0" width="210" height="38" rx="19" fill="#0F2B48" stroke="#38BDF8" stroke-width="1.5"/>
-            <text x="337" y="24" font-family="sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">Gas Jet &amp; Phase Match</text>
+            <rect x="232" y="0" width="200" height="38" rx="19" fill="#0F2B48" stroke="#38BDF8" stroke-width="1.5"/>
+            <text x="332" y="24" font-family="sans-serif" font-size="14" font-weight="700" fill="#FFFFFF" text-anchor="middle">HHG Phase Matching</text>
 
             <!-- Tag 3 -->
-            <rect x="454" y="0" width="135" height="38" rx="19" fill="#0F2B48" stroke="#FBBF24" stroke-width="1.5"/>
-            <text x="521" y="24" font-family="sans-serif" font-size="14" font-weight="700" fill="#FBBF24" text-anchor="middle">100% Offline</text>
+            <rect x="444" y="0" width="135" height="38" rx="19" fill="#0F2B48" stroke="#FBBF24" stroke-width="1.5"/>
+            <text x="511" y="24" font-family="sans-serif" font-size="14" font-weight="700" fill="#FBBF24" text-anchor="middle">100% Offline</text>
         </g>
     </g>
 </svg>

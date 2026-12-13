@@ -143,8 +143,8 @@ private fun CalculatorHome(
                 attosecondSectionIndex = 0
             ),
             CalculatorTabInfo(
-                "Gas Jet & Phase Matching",
-                "Gas jet and phase matching calculator",
+                "HHG Phase matching",
+                "HHG phase matching calculator",
                 "HHG absorption, coherence & ionization",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
                 attosecondSectionIndex = 2

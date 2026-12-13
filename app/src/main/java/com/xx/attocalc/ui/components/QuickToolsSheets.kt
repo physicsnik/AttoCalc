@@ -291,16 +291,16 @@ private fun CalculatorToolCards(
                             ) {
                                 Text(
                                     tab.title,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontSize = if (compactCards) 12.sp else MaterialTheme.typography.titleSmall.fontSize,
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontSize = if (compactCards) 13.sp else 15.sp,
                                     fontWeight = FontWeight.Bold,
-                                    maxLines = if (compactCards) 1 else 2,
+                                    maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
                                 Text(
                                     tab.subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontSize = if (compactCards) 10.sp else MaterialTheme.typography.bodySmall.fontSize,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontSize = if (compactCards) 11.sp else 12.5.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     maxLines = if (compactCards) 2 else 3,
                                     overflow = TextOverflow.Ellipsis

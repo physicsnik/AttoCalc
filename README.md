@@ -11,9 +11,9 @@
 
 ## 📸 Media & Visuals
 
-| 14 Tool Grid | Attosecond Streaking | RABBITT Simulator | Gas Jet & Phase Matching |
+| 14 Tool Grid | Attosecond Streaking | RABBITT Simulator | HHG Phase Matching |
 |:---:|:---:|:---:|:---:|
-| ![Home Grid](play_store_assets/screenshots/01_home_grid.png) | ![Attosecond Streaking](play_store_assets/screenshots/02_attosecond_streaking.png) | ![RABBITT Simulator](play_store_assets/screenshots/03_rabbitt_simulator.png) | ![Gas Jet & Phase Matching](play_store_assets/screenshots/04_gas_jet_phase_matching.png) |
+| ![Home Grid](play_store_assets/screenshots/01_home_grid.png) | ![Attosecond Streaking](play_store_assets/screenshots/02_attosecond_streaking.png) | ![RABBITT Simulator](play_store_assets/screenshots/03_rabbitt_simulator.png) | ![HHG Phase Matching](play_store_assets/screenshots/04_gas_jet_phase_matching.png) |
 
 | ADK Ionization | Beam Caustic $w(z)$ | Dispersion Stack | Physical Constants |
 |:---:|:---:|:---:|:---:|
@@ -28,7 +28,7 @@ The main screen presents **14 primary tool cards** in a responsive grid layout. 
 ### 1. Attosecond Science Suite
 - **Attosecond Streaking**: Computes vector potential ($A_0$), maximum energy shift ($\Delta E$), and streaking slope ($dE_k/dt$). Features a 2D delay–energy trace simulator with customizable IR pulse duration in femtoseconds or optical cycles (spanning $-1.5\tau$ to $+1.5\tau$). Export traces as high-resolution PNG plots or raw CSV data.
 - **RABBITT**: Evaluates sideband photoelectron spectrum ($E_{2q}$, $E_k$, $T_{\text{osc}}$, phase-to-delay sensitivity in $\text{as/rad}$). Interactive phase-controlled energy-versus-delay trace displaying neighboring even sidebands and adjacent odd-harmonic signals.
-- **Gas Jet & HHG Phase Matching**: Calculates gas number density $N(P,T)$, absorption length ($L_{\text{abs}}$), optimal medium length ($3 L_{\text{abs}}$), coherence length ($L_{\text{coh}}$ with neutral, plasma, and Gouy phase mismatch terms), and critical plasma ionization ($\eta_{\text{crit}}$). Includes a log-scaled pressure diagnostic plot highlighting current pressure and $3L_{\text{abs}}$ bounds.
+- **HHG Phase Matching**: Calculates gas number density $N(P,T)$, absorption length ($L_{\text{abs}}$), optimal medium length ($3 L_{\text{abs}}$), coherence length ($L_{\text{coh}}$ with neutral, plasma, and Gouy phase mismatch terms), and critical plasma ionization ($\eta_{\text{crit}}$). Includes a log-scaled pressure diagnostic plot highlighting current pressure and $3L_{\text{abs}}$ bounds.
 - **Filter Transmission**: Interactive multi-element filter transmission spectrum $T(E)$ and high-harmonic comb (10–120 eV) with metal foil models ($\text{Al}$, $\text{Zr}$, $\text{Ti}$, $\text{Sn}$, $\text{In}$, $\text{Mg}$, $\text{Si}$, $\text{C}$).
 - **XUV Photon Flux**: Bidirectional converter between XUV pulse energy and photon count, calculating photon flux ($\text{ph/s}$) and average XUV power.
 

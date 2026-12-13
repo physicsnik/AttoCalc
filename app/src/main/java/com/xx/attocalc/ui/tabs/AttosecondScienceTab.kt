@@ -190,7 +190,7 @@ fun AttosecondScienceTab(
             when (selectedSectionIndex) {
                 0 -> "RABBITT"
                 1 -> "Attosecond Streaking"
-                2 -> "Gas Jet & Phase Matching"
+                2 -> "HHG Phase matching"
                 3 -> "Energy ↔ Photons"
                 else -> "Filter Transmission"
             },
