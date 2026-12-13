@@ -22,6 +22,7 @@ import com.xx.attocalc.ui.components.ResultsCard
 import com.xx.attocalc.ui.components.format
 import com.xx.attocalc.ui.components.presets
 import com.xx.attocalc.ui.components.sci
+import kotlin.math.sqrt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -143,6 +144,35 @@ fun StrongFieldTab(sessionState: AttoCalcSessionState) {
                 ionizationPotentialEv = ip,
                 keldyshGamma = gamma
             )
+            val normalizedVectorPotential = 0.855e-9 * (lambda / 1000.0) * sqrt(laserIntensity)
+            val bsiRatio = laserIntensity / bsiIntensity
+            val adkGuidance = when {
+                gamma >= 2.0 ->
+                    "ADK is a tunneling model; γ ≥ 2 indicates a multiphoton-dominated regime, so treat its rate and pulse yield as qualitative."
+                gamma >= 1.0 ->
+                    "γ is near or above 1: non-adiabatic and multiphoton effects can limit quasistatic ADK accuracy."
+                bsiRatio >= 1.0 ->
+                    "Intensity is at or above the estimated barrier-suppression threshold; tunneling-only ADK assumptions are not reliable."
+                else ->
+                    "ADK is a quasistatic tunneling estimate. Check γ, barrier suppression, and the assumed single-active-electron model for your target."
+            }
+            val cutoffGuidance = if (normalizedVectorPotential >= 0.1) {
+                "a₀ = ${format(normalizedVectorPotential, 3)}; nonrelativistic simple-man cutoff estimates may need relativistic corrections."
+            } else {
+                "a₀ = ${format(normalizedVectorPotential, 3)}; nonrelativistic cutoff scaling is appropriate as a first estimate."
+            }
+            ElevatedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text("Model validity", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                    Text(adkGuidance, style = MaterialTheme.typography.bodySmall)
+                    Text(cutoffGuidance, style = MaterialTheme.typography.bodySmall)
+                    Text(
+                        "These are regime checks, not uncertainty bounds; ADK also assumes a single active electron and neglects propagation.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
         }
         HorizontalDivider()
 

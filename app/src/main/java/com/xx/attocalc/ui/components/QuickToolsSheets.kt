@@ -18,7 +18,9 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.xx.attocalc.data.AttoCalcSessionState
 import com.xx.attocalc.physics.StrongFieldPhysics
 
@@ -26,6 +28,8 @@ data class CalculatorTabInfo(
     val title: String,
     val contentDescription: String,
     val subtitle: String,
+    val calculatorIndex: Int,
+    val attosecondSectionIndex: Int? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -212,79 +216,100 @@ fun ExperimentPresetsBottomSheet(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AllToolsBottomSheet(
+fun AllToolsDashboard(
     tabs: List<CalculatorTabInfo>,
-    selectedTab: Int,
-    onSelectTab: (Int) -> Unit,
-    onDismiss: () -> Unit,
+    onSelectTab: (CalculatorTabInfo) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+    ) {
+        CalculatorToolCards(
+            tabs = tabs,
+            selectedTab = null,
+            onSelectTab = onSelectTab,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
+
+@Composable
+private fun CalculatorToolCards(
+    tabs: List<CalculatorTabInfo>,
+    selectedTab: CalculatorTabInfo?,
+    onSelectTab: (CalculatorTabInfo) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .then(modifier)
+    ) {
+        val spacing = 8.dp
+        val minimumCardWidth = 144.dp
+        val columns = ((maxWidth + spacing) / (minimumCardWidth + spacing))
+            .toInt()
+            .coerceAtLeast(1)
+        val rows = tabs.chunked(columns)
+        val cardHeight = (maxHeight - spacing * (rows.size - 1)).coerceAtLeast(0.dp) / rows.size
+        val compactCards = cardHeight < 76.dp
+
         Column(
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(spacing)
         ) {
-            Text(
-                "All AttoCalc Tools",
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold
-            )
-            val rows = remember(tabs) { tabs.chunked(2) }
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 460.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(rows) { pair ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        pair.forEach { tab ->
-                            val idx = tabs.indexOf(tab)
-                            val isSelected = idx == selectedTab
-                            val colors = if (isSelected) {
-                                CardDefaults.elevatedCardColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                                )
-                            } else {
-                                CardDefaults.elevatedCardColors()
-                            }
-                            ElevatedCard(
-                                onClick = {
-                                    onSelectTab(idx)
-                                    onDismiss()
-                                },
-                                colors = colors,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 84.dp)
+            rows.forEach { rowTabs ->
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(cardHeight),
+                    horizontalArrangement = Arrangement.spacedBy(spacing)
+                ) {
+                    rowTabs.forEach { tab ->
+                        val colors = if (tab == selectedTab) {
+                            CardDefaults.elevatedCardColors(
+                                containerColor = MaterialTheme.colorScheme.primaryContainer
+                            )
+                        } else {
+                            CardDefaults.elevatedCardColors()
+                        }
+                        ElevatedCard(
+                            onClick = { onSelectTab(tab) },
+                            colors = colors,
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                        ) {
+                            Column(
+                                Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 8.dp, vertical = if (compactCards) 5.dp else 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
-                                Column(
-                                    Modifier.padding(12.dp),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    Text(
-                                        tab.title,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                    Text(
-                                        tab.subtitle,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
+                                Text(
+                                    tab.title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontSize = if (compactCards) 12.sp else MaterialTheme.typography.titleSmall.fontSize,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = if (compactCards) 1 else 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    tab.subtitle,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    fontSize = if (compactCards) 10.sp else MaterialTheme.typography.bodySmall.fontSize,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = if (compactCards) 2 else 3,
+                                    overflow = TextOverflow.Ellipsis
+                                )
                             }
                         }
-                        if (pair.size == 1) {
-                            Spacer(Modifier.weight(1f))
-                        }
+                    }
+                    repeat(columns - rowTabs.size) {
+                        Spacer(Modifier.weight(1f))
                     }
                 }
             }

@@ -223,12 +223,13 @@ class AttoCalcSessionState(
         const val TAB_STRONG_FIELD = 0
         const val TAB_DISPERSION = 1
         const val TAB_TRANSFORM_LIMIT = 2
-        const val TAB_PUMP_PROBE = 3
-        const val TAB_BEAM_FOCUS = 4
-        const val TAB_ATTOSECOND_SCIENCE = 5
-        const val TAB_B_INTEGRAL = 6
+        const val TAB_BEAM_FOCUS = 3
+        const val TAB_B_INTEGRAL = 4
+        const val TAB_PUMP_PROBE = 5
+        const val TAB_ATTOSECOND_SCIENCE = 6
         const val TAB_SPECTROMETER = 7
         const val TAB_UNIT_CONVERTER = 8
+        const val TAB_OPTICAL_CYCLE = 9
 
         private fun defaultExperimentPresets() = listOf(
             ExperimentPreset(

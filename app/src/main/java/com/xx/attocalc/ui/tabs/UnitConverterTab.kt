@@ -1,6 +1,7 @@
 package com.xx.attocalc.ui.tabs
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -21,7 +22,10 @@ import com.xx.attocalc.ui.components.sci
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UnitConverterTab() {
-    val categories = listOf("Energy", "Intensity", "Electric Field", "Time", "Length")
+    val categories = listOf(
+        "Energy", "Intensity", "Electric Field", "Time", "Length",
+        "Fluence", "Average Power", "Repetition Rate", "Peak Power"
+    )
     var selectedCategory by rememberSaveable { mutableIntStateOf(0) }
     var inputValue by rememberSaveable { mutableStateOf("1.0") }
 
@@ -30,7 +34,10 @@ fun UnitConverterTab() {
         1 -> listOf("W/cm²", "W/m²", "Atomic Units (a.u.)")
         2 -> listOf("V/m", "V/cm", "Atomic Units (a.u.)")
         3 -> listOf("Attoseconds (as)", "Femtoseconds (fs)", "Picoseconds (ps)", "Atomic Units (a.u.)")
-        else -> listOf("Nanometers (nm)", "Micrometers (µm)", "Ångströms (Å)", "Bohr radius a₀ (a.u.)")
+        4 -> listOf("Nanometers (nm)", "Micrometers (µm)", "Ångströms (Å)", "Bohr radius a₀ (a.u.)")
+        5 -> listOf("J/cm²", "J/m²", "mJ/cm²")
+        6, 8 -> listOf("W", "mW", "kW", "MW", "GW")
+        else -> listOf("Hz", "kHz", "MHz", "GHz")
     }
 
     var selectedUnitIndex by rememberSaveable(selectedCategory) { mutableIntStateOf(0) }
@@ -47,18 +54,21 @@ fun UnitConverterTab() {
     ) {
         Text("AMO atomic & SI unit converter", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold)
 
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
             categories.forEachIndexed { index, cat ->
-                SegmentedButton(
+                FilterChip(
                     selected = selectedCategory == index,
                     onClick = {
                         selectedCategory = index
                         selectedUnitIndex = 0
                     },
-                    shape = SegmentedButtonDefaults.itemShape(index = index, count = categories.size)
-                ) {
-                    Text(cat, style = MaterialTheme.typography.bodySmall)
-                }
+                    label = { Text(cat, style = MaterialTheme.typography.bodySmall) }
+                )
             }
         }
 
@@ -93,8 +103,8 @@ fun UnitConverterTab() {
             }
         }
 
-        if (numVal == null || numVal <= 0.0) {
-            Text("Enter a positive number to convert.", color = MaterialTheme.colorScheme.error)
+        if (numVal == null || !numVal.isFinite() || numVal <= 0.0) {
+            Text("Enter a finite, positive number to convert.", color = MaterialTheme.colorScheme.error)
         } else {
             val conversions = calculateConversions(selectedCategory, numVal, selectedUnitIndex)
             ResultsCard(
@@ -177,7 +187,7 @@ private fun calculateConversions(categoryIndex: Int, valIn: Double, unitIdx: Int
                 "Atomic Units (a.u.)" to format((fs * 1e-15) / StrongFieldPhysics.AU_TIME_S, 4)
             )
         }
-        else -> { // Length
+        4 -> { // Length
             val nm = when (unitIdx) {
                 0 -> valIn
                 1 -> valIn * 1000.0
@@ -189,6 +199,48 @@ private fun calculateConversions(categoryIndex: Int, valIn: Double, unitIdx: Int
                 "Micrometers (µm)" to format(nm / 1000.0, 6),
                 "Ångströms (Å)" to format(nm * 10.0, 5),
                 "Bohr radius a₀ (a.u.)" to format((nm * 10.0) / StrongFieldPhysics.BOHR_RADIUS_ANGSTROM, 5)
+            )
+        }
+        5 -> { // Fluence
+            val joulesPerCm2 = when (unitIdx) {
+                0 -> valIn
+                1 -> valIn / 1e4
+                else -> valIn / 1e3
+            }
+            listOf(
+                "J/cm²" to format(joulesPerCm2, 6),
+                "J/m²" to format(joulesPerCm2 * 1e4, 5),
+                "mJ/cm²" to format(joulesPerCm2 * 1e3, 5)
+            )
+        }
+        6, 8 -> { // Average and peak power share SI units
+            val watts = when (unitIdx) {
+                0 -> valIn
+                1 -> valIn / 1e3
+                2 -> valIn * 1e3
+                3 -> valIn * 1e6
+                else -> valIn * 1e9
+            }
+            listOf(
+                "W" to sci(watts),
+                "mW" to sci(watts * 1e3),
+                "kW" to sci(watts / 1e3),
+                "MW" to sci(watts / 1e6),
+                "GW" to sci(watts / 1e9)
+            )
+        }
+        else -> { // Repetition rate
+            val hertz = when (unitIdx) {
+                0 -> valIn
+                1 -> valIn * 1e3
+                2 -> valIn * 1e6
+                else -> valIn * 1e9
+            }
+            listOf(
+                "Hz" to sci(hertz),
+                "kHz" to sci(hertz / 1e3),
+                "MHz" to sci(hertz / 1e6),
+                "GHz" to sci(hertz / 1e9)
             )
         }
     }

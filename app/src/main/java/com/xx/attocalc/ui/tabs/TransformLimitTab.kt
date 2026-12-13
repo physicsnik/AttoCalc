@@ -20,6 +20,7 @@ import com.xx.attocalc.ui.components.format
 @Composable
 fun TransformLimitTab(sessionState: AttoCalcSessionState) {
     var bandwidthNm by rememberSaveable { mutableStateOf("31.4") }
+    var measuredDurationFs by rememberSaveable { mutableStateOf("") }
     var shapeIndex by rememberSaveable { mutableIntStateOf(0) }
     var inputModeIndex by rememberSaveable { mutableIntStateOf(0) }
 
@@ -61,37 +62,71 @@ fun TransformLimitTab(sessionState: AttoCalcSessionState) {
         NumberField("Central wavelength λ₀", sessionState.tlWavelength, { sessionState.tlWavelength = it }, "nm")
 
         val cWl = sessionState.tlWavelength.toDoubleOrNull()
-        if (inputModeIndex == 0) {
+        val transformLimitResult = if (inputModeIndex == 0) {
             NumberField("Pulse duration τ₀", sessionState.tlPulseDuration, { sessionState.tlPulseDuration = it }, "fs")
             val tau = sessionState.tlPulseDuration.toDoubleOrNull()
             if (cWl != null && cWl > 0 && tau != null && tau > 0) {
-                val res = StrongFieldPhysics.calculateTransformLimitFromDuration(cWl, tau, shape)
-                ResultsCard(
-                    title = "Transform Limit Results",
-                    rows = listOf(
-                        "Pulse duration τ₀" to "${format(res.pulseDurationFs, 2)} fs",
-                        "Wavelength bandwidth Δλ" to "${format(res.wavelengthBandwidthNm, 2)} nm",
-                        "Frequency bandwidth Δν" to "${format(res.frequencyBandwidthThz, 2)} THz",
-                        "Energy bandwidth ΔE" to "${format(res.energyBandwidthEv, 4)} eV",
-                        "Time-bandwidth product" to format(res.timeBandwidthProduct, 3)
-                    )
-                )
-            }
+                StrongFieldPhysics.calculateTransformLimitFromDuration(cWl, tau, shape)
+            } else null
         } else {
             NumberField("Wavelength bandwidth Δλ", bandwidthNm, { bandwidthNm = it }, "nm")
             val bw = bandwidthNm.toDoubleOrNull()
             if (cWl != null && cWl > 0 && bw != null && bw > 0) {
-                val res = StrongFieldPhysics.calculateTransformLimitFromWavelengthBandwidth(cWl, bw, shape)
-                ResultsCard(
-                    title = "Transform Limit Results",
-                    rows = listOf(
-                        "Transform-limited duration τ₀" to "${format(res.pulseDurationFs, 2)} fs",
-                        "Wavelength bandwidth Δλ" to "${format(res.wavelengthBandwidthNm, 2)} nm",
-                        "Frequency bandwidth Δν" to "${format(res.frequencyBandwidthThz, 2)} THz",
-                        "Energy bandwidth ΔE" to "${format(res.energyBandwidthEv, 4)} eV",
-                        "Time-bandwidth product" to format(res.timeBandwidthProduct, 3)
-                    )
+                StrongFieldPhysics.calculateTransformLimitFromWavelengthBandwidth(cWl, bw, shape)
+            } else null
+        }
+        if (transformLimitResult != null) {
+            ResultsCard(
+                title = "Transform Limit Results",
+                rows = listOf(
+                    "Transform-limited duration τ₀" to "${format(transformLimitResult.pulseDurationFs, 2)} fs",
+                    "Wavelength bandwidth Δλ" to "${format(transformLimitResult.wavelengthBandwidthNm, 2)} nm",
+                    "Frequency bandwidth Δν" to "${format(transformLimitResult.frequencyBandwidthThz, 2)} THz",
+                    "Energy bandwidth ΔE" to "${format(transformLimitResult.energyBandwidthEv, 4)} eV",
+                    "Time-bandwidth product" to format(transformLimitResult.timeBandwidthProduct, 3)
                 )
+            )
+            NumberField(
+                "Measured pulse duration (optional)",
+                measuredDurationFs,
+                { measuredDurationFs = it },
+                "fs"
+            )
+            if (measuredDurationFs.isNotBlank()) {
+                val measured = measuredDurationFs.toDoubleOrNull()
+                if (measured != null && measured.isFinite() && measured > 0) {
+                    if (measured >= transformLimitResult.pulseDurationFs) {
+                        val ratio = measured / transformLimitResult.pulseDurationFs
+                        val magnitudeGdd = (transformLimitResult.pulseDurationFs * transformLimitResult.pulseDurationFs) /
+                            (4.0 * kotlin.math.ln(2.0)) *
+                            kotlin.math.sqrt((ratio * ratio - 1.0).coerceAtLeast(0.0))
+                        ResultsCard(
+                            title = "Measured Pulse Comparison",
+                            rows = listOf(
+                                "Measured / transform-limited duration" to "${format(measured, 2)} / ${format(transformLimitResult.pulseDurationFs, 2)} fs",
+                                "Duration broadening ratio" to format(ratio, 3),
+                                "Estimated |GDD| (Gaussian-equivalent)" to "${format(magnitudeGdd, 2)} fs²"
+                            )
+                        )
+                        Text(
+                            "The GDD estimate assumes a Gaussian pulse broadened by quadratic spectral phase; its sign cannot be determined from durations alone.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Text(
+                            "Measured duration is below the calculated transform limit; check the pulse-shape and bandwidth assumptions.",
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                } else {
+                    Text(
+                        "Measured duration must be finite and positive.",
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
             }
         }
         HorizontalDivider()

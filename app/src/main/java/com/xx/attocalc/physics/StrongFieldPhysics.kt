@@ -428,6 +428,35 @@ object StrongFieldPhysics {
         val safetyAssessment: String,
     )
 
+    data class GaussianBIntegralResult(
+        val rayleighLengthMm: Double,
+        val axialAverageFactor: Double,
+        val weightedBIntegralRad: Double,
+    )
+
+    fun calculateGaussianWeightedBIntegral(
+        peakBIntegralRad: Double,
+        wavelengthNm: Double,
+        mediumThicknessMm: Double,
+        linearRefractiveIndex: Double,
+        waistRadiusUm: Double,
+    ): GaussianBIntegralResult {
+        require(peakBIntegralRad.isFinite() && peakBIntegralRad >= 0.0) {
+            "Peak B-integral must be finite and non-negative."
+        }
+        val wavelength = requirePositive(wavelengthNm)
+        val lengthMm = requirePositive(mediumThicknessMm)
+        val refractiveIndex = requirePositive(linearRefractiveIndex)
+        val waistMm = requirePositive(waistRadiusUm) * 1e-3
+        val rayleighMm = Math.PI * refractiveIndex * waistMm * waistMm / (wavelength * 1e-6)
+        val axialFactor = (2.0 * rayleighMm / lengthMm) * atan(lengthMm / (2.0 * rayleighMm))
+        return GaussianBIntegralResult(
+            rayleighLengthMm = rayleighMm,
+            axialAverageFactor = axialFactor,
+            weightedBIntegralRad = peakBIntegralRad * axialFactor / (2.0 * sqrt(2.0)),
+        )
+    }
+
     fun calculateBIntegral(
         wavelengthNm: Double,
         peakIntensityWcm2: Double,
@@ -490,6 +519,130 @@ object StrongFieldPhysics {
         val phaseToDelaySensitivityAsPerRad: Double,
     )
 
+    data class RabbittTrace(
+        val minDelayFs: Double,
+        val maxDelayFs: Double,
+        val minEnergyEv: Double,
+        val maxEnergyEv: Double,
+        val delayCount: Int,
+        val energyCount: Int,
+        val normalizedSignal: FloatArray,
+        val meanEnergyEvByDelay: DoubleArray,
+        val nearbySidebandOrders: IntArray,
+        val nearbySidebandEnergiesEv: DoubleArray,
+        val oddHarmonicOrders: IntArray,
+        val oddHarmonicEnergiesEv: DoubleArray,
+        val oscillationPeriodFs: Double,
+    ) {
+        fun signalAt(delayIndex: Int, energyIndex: Int): Float =
+            normalizedSignal[delayIndex * energyCount + energyIndex]
+    }
+
+    fun sampleRabbittTrace(
+        wavelengthNm: Double,
+        ionizationPotentialEv: Double,
+        sidebandOrder: Int,
+        relativePhaseDeg: Double,
+        sidebandBandwidthEv: Double,
+        modulationDepth: Double = 0.8,
+        delaySamples: Int = 161,
+        energySamples: Int = 101,
+        cycles: Int = 2,
+    ): RabbittTrace {
+        val wavelength = requirePositive(wavelengthNm)
+        val ionizationPotential = requirePositive(ionizationPotentialEv)
+        val order = requirePositive(sidebandOrder.toDouble()).toInt()
+        require(relativePhaseDeg.isFinite()) { "Relative phase must be finite." }
+        val bandwidth = requirePositive(sidebandBandwidthEv)
+        require(modulationDepth.isFinite() && modulationDepth in 0.0..1.0) {
+            "Modulation depth must be between 0 and 1."
+        }
+        require(delaySamples >= 2 && energySamples >= 2) {
+            "Trace dimensions must each be at least 2."
+        }
+        require(cycles > 0) { "The number of cycles must be positive." }
+
+        val photonEnergyEv = photonEnergyEv(wavelength)
+        val sidebandEnergyEv = order * photonEnergyEv - ionizationPotential
+        require(sidebandEnergyEv > 0.0) {
+            "The selected sideband must be above the ionization threshold."
+        }
+        val nearbyOrders = longArrayOf(order.toLong() - 2L, order.toLong(), order.toLong() + 2L)
+            .filter { it in 1..Int.MAX_VALUE.toLong() }
+            .map { it.toInt() }
+        val nearbyEnergiesEv = nearbyOrders.map { it * photonEnergyEv - ionizationPotential }
+        val visibleSidebands = nearbyOrders.zip(nearbyEnergiesEv).filter { it.second > 0.0 }
+        val oddOrders = longArrayOf(order.toLong() - 1L, order.toLong() + 1L)
+            .filter { it in 1..Int.MAX_VALUE.toLong() }
+            .map { it.toInt() }
+        val oddEnergiesEv = oddOrders.map { it * photonEnergyEv - ionizationPotential }
+        val visibleOddHarmonics = oddOrders.zip(oddEnergiesEv).filter { it.second > 0.0 }
+        val oscillationPeriodFs = opticalPeriodFs(wavelength) / 2.0
+        val halfSpanFs = oscillationPeriodFs * cycles / 2.0
+        val phaseRad = Math.toRadians(relativePhaseDeg)
+        val energySigmaEv = bandwidth / 2.354820045
+        val visiblePeakEnergies = visibleSidebands.map { it.second } + visibleOddHarmonics.map { it.second }
+        val minEnergyEv = (visiblePeakEnergies.minOrNull()!! - 4.0 * energySigmaEv).coerceAtLeast(0.0)
+        val maxEnergyEv = visiblePeakEnergies.maxOrNull()!! + 4.0 * energySigmaEv
+        val energyStepEv = (maxEnergyEv - minEnergyEv) / (energySamples - 1)
+        val signal = FloatArray(delaySamples * energySamples)
+        var maximumSignal = 0.0
+        val meanEnergy = DoubleArray(delaySamples)
+        val oddHarmonicSigmaEv = energySigmaEv
+
+        for (delayIndex in 0 until delaySamples) {
+            val delayFs = -halfSpanFs + 2.0 * halfSpanFs * delayIndex / (delaySamples - 1)
+            var weightedMeanEnergy = 0.0
+            var totalSignal = 0.0
+            for (energyIndex in 0 until energySamples) {
+                val energyEv = minEnergyEv + energyIndex * energyStepEv
+                val index = delayIndex * energySamples + energyIndex
+                var intensity = 0.0
+                for ((nearbyOrder, centerEnergyEv) in visibleSidebands) {
+                    val normalizedEnergy = (energyEv - centerEnergyEv) / energySigmaEv
+                    val spectralEnvelope = exp(-0.5 * normalizedEnergy * normalizedEnergy)
+                    val neighboringPhase = phaseRad +
+                        Math.PI * ((nearbyOrder.toLong() - order.toLong()) / 2L)
+                    val interference = 1.0 + modulationDepth *
+                        cos(2.0 * Math.PI * delayFs / oscillationPeriodFs + neighboringPhase)
+                    val componentSignal = spectralEnvelope * interference
+                    intensity += componentSignal
+                    weightedMeanEnergy += componentSignal * centerEnergyEv
+                    totalSignal += componentSignal
+                }
+                for ((_, centerEnergyEv) in visibleOddHarmonics) {
+                    val normalizedEnergy = (energyEv - centerEnergyEv) / oddHarmonicSigmaEv
+                    val oddHarmonicSignal = 2.0 * exp(-0.5 * normalizedEnergy * normalizedEnergy)
+                    intensity += oddHarmonicSignal
+                    weightedMeanEnergy += oddHarmonicSignal * centerEnergyEv
+                    totalSignal += oddHarmonicSignal
+                }
+                signal[index] = intensity.toFloat()
+                maximumSignal = maxOf(maximumSignal, intensity)
+            }
+            meanEnergy[delayIndex] = if (totalSignal > 0.0) weightedMeanEnergy / totalSignal else sidebandEnergyEv
+        }
+        if (maximumSignal > 0.0) {
+            for (index in signal.indices) signal[index] = (signal[index] / maximumSignal).toFloat()
+        }
+
+        return RabbittTrace(
+            minDelayFs = -halfSpanFs,
+            maxDelayFs = halfSpanFs,
+            minEnergyEv = minEnergyEv,
+            maxEnergyEv = maxEnergyEv,
+            delayCount = delaySamples,
+            energyCount = energySamples,
+            normalizedSignal = signal,
+            meanEnergyEvByDelay = meanEnergy,
+            nearbySidebandOrders = visibleSidebands.map { it.first }.toIntArray(),
+            nearbySidebandEnergiesEv = visibleSidebands.map { it.second }.toDoubleArray(),
+            oddHarmonicOrders = visibleOddHarmonics.map { it.first }.toIntArray(),
+            oddHarmonicEnergiesEv = visibleOddHarmonics.map { it.second }.toDoubleArray(),
+            oscillationPeriodFs = oscillationPeriodFs,
+        )
+    }
+
     fun calculateRabbitt(
         wavelengthNm: Double,
         ionizationPotentialEv: Double,
@@ -502,8 +655,8 @@ object StrongFieldPhysics {
 
         val sbPhoton = q * hw0
         val sbKe = sbPhoton - ip
-        val lowerOdd = (q - 1) * hw0
-        val upperOdd = (q + 1) * hw0
+        val lowerOdd = (q - 1.0) * hw0
+        val upperOdd = (q + 1.0) * hw0
 
         val tOscFs = opticalPeriodFs(wl) / 2.0
         val sensAsRad = (opticalPeriodFs(wl) * 1000.0) / (4.0 * Math.PI)
@@ -556,6 +709,120 @@ object StrongFieldPhysics {
             maxEnergyShiftEv = maxShiftEv,
             maxStreakingSlopeEvPerAs = slopeEvAs,
             electronMomentumAu = p0Au,
+        )
+    }
+
+    data class StreakingTrace(
+        val minDelayFs: Double,
+        val maxDelayFs: Double,
+        val minEnergyEv: Double,
+        val maxEnergyEv: Double,
+        val delayCount: Int,
+        val energyCount: Int,
+        val normalizedSignal: FloatArray,
+        val meanEnergyEvByDelay: DoubleArray,
+    ) {
+        fun signalAt(delayIndex: Int, energyIndex: Int): Float =
+            normalizedSignal[delayIndex * energyCount + energyIndex]
+    }
+
+    fun sampleAttosecondStreakingTrace(
+        irIntensityWcm2: Double,
+        irWavelengthNm: Double,
+        photoelectronKineticEnergyEv: Double,
+        irPulseDurationFs: Double,
+        xuvPulseDurationAs: Double,
+        xuvBandwidthEv: Double,
+        xuvChirpEvPerFs: Double,
+        carrierEnvelopePhaseDeg: Double = 0.0,
+        delaySamples: Int = 161,
+        energySamples: Int = 121,
+    ): StreakingTrace {
+        val irDurationFs = requirePositive(irPulseDurationFs)
+        val xuvDurationFs = requirePositive(xuvPulseDurationAs / 1000.0)
+        val bandwidthEv = requirePositive(xuvBandwidthEv)
+        require(xuvChirpEvPerFs.isFinite()) { "XUV chirp must be finite." }
+        require(carrierEnvelopePhaseDeg.isFinite()) { "Carrier-envelope phase must be finite." }
+        require(delaySamples >= 2 && energySamples >= 2) { "Trace dimensions must each be at least 2." }
+
+        val streaking = calculateAttosecondStreaking(
+            irIntensityWcm2 = irIntensityWcm2,
+            irWavelengthNm = irWavelengthNm,
+            photoelectronKineticEnergyEv = photoelectronKineticEnergyEv,
+        )
+        val opticalPeriodFs = opticalPeriodFs(irWavelengthNm)
+        val omegaPerFs = 2.0 * Math.PI / opticalPeriodFs
+        val carrierEnvelopePhaseRad = Math.toRadians(carrierEnvelopePhaseDeg)
+        val minDelayFs = -1.5 * irDurationFs
+        val maxDelayFs = 1.5 * irDurationFs
+        val xuvSigmaFs = xuvDurationFs / 2.354820045
+        val energySigmaEv = bandwidthEv / 2.354820045
+        val maxShiftEv = streaking.maxEnergyShiftEv
+        val chirpRangeEv = abs(xuvChirpEvPerFs) * 3.0 * xuvSigmaFs
+        val halfEnergyRangeEv = maxOf(1.0, maxShiftEv + chirpRangeEv + 4.0 * energySigmaEv)
+        val minEnergyEv = (photoelectronKineticEnergyEv - halfEnergyRangeEv).coerceAtLeast(0.0)
+        val maxEnergyEv = photoelectronKineticEnergyEv + halfEnergyRangeEv
+        val energyStepEv = (maxEnergyEv - minEnergyEv) / (energySamples - 1)
+        val emissionSamples = 25
+        val emissionOffsetsFs = DoubleArray(emissionSamples) { i ->
+            val normalizedOffset = -3.0 + 6.0 * i / (emissionSamples - 1)
+            normalizedOffset * xuvSigmaFs
+        }
+        val emissionWeights = DoubleArray(emissionSamples) { i ->
+            exp(-0.5 * (emissionOffsetsFs[i] / xuvSigmaFs).pow(2))
+        }
+        val signal = FloatArray(delaySamples * energySamples)
+        val meanEnergy = DoubleArray(delaySamples)
+        var maximumSignal = 0.0
+
+        for (delayIndex in 0 until delaySamples) {
+            val delayFs = minDelayFs + (maxDelayFs - minDelayFs) * delayIndex / (delaySamples - 1)
+            var weightedMeanEnergy = 0.0
+            var totalEmissionWeight = 0.0
+            for (emissionIndex in 0 until emissionSamples) {
+                val emissionOffsetFs = emissionOffsetsFs[emissionIndex]
+                val emissionWeight = emissionWeights[emissionIndex]
+                val timeFs = delayFs + emissionOffsetFs
+                val fieldEnvelope = exp(-2.0 * ln(2.0) * (timeFs / irDurationFs).pow(2))
+                val vectorPotentialAu = streaking.vectorPotentialA0Au *
+                    fieldEnvelope * sin(omegaPerFs * timeFs + carrierEnvelopePhaseRad)
+                val streakShiftEv = (
+                    -streaking.electronMomentumAu * vectorPotentialAu +
+                        0.5 * vectorPotentialAu * vectorPotentialAu
+                    ) * HARTREE_EV
+                val emittedEnergyEv = photoelectronKineticEnergyEv +
+                    xuvChirpEvPerFs * emissionOffsetFs + streakShiftEv
+                weightedMeanEnergy += emittedEnergyEv * emissionWeight
+                totalEmissionWeight += emissionWeight
+
+                val firstEnergyIndex = (((emittedEnergyEv - 4.0 * energySigmaEv - minEnergyEv) / energyStepEv)
+                    .toInt()).coerceIn(0, energySamples - 1)
+                val lastEnergyIndex = (((emittedEnergyEv + 4.0 * energySigmaEv - minEnergyEv) / energyStepEv)
+                    .toInt()).coerceIn(0, energySamples - 1)
+                for (energyIndex in firstEnergyIndex..lastEnergyIndex) {
+                    val energyEv = minEnergyEv + energyIndex * energyStepEv
+                    val normalizedOffset = (energyEv - emittedEnergyEv) / energySigmaEv
+                    val contribution = emissionWeight * exp(-0.5 * normalizedOffset * normalizedOffset)
+                    val signalIndex = delayIndex * energySamples + energyIndex
+                    signal[signalIndex] += contribution.toFloat()
+                    maximumSignal = maxOf(maximumSignal, signal[signalIndex].toDouble())
+                }
+            }
+            meanEnergy[delayIndex] = weightedMeanEnergy / totalEmissionWeight
+        }
+
+        if (maximumSignal > 0.0) {
+            for (i in signal.indices) signal[i] = (signal[i] / maximumSignal.toFloat()).coerceIn(0f, 1f)
+        }
+        return StreakingTrace(
+            minDelayFs = minDelayFs,
+            maxDelayFs = maxDelayFs,
+            minEnergyEv = minEnergyEv,
+            maxEnergyEv = maxEnergyEv,
+            delayCount = delaySamples,
+            energyCount = energySamples,
+            normalizedSignal = signal,
+            meanEnergyEvByDelay = meanEnergy,
         )
     }
 
@@ -909,9 +1176,39 @@ object StrongFieldPhysics {
         val optimalMediumLengthMm: Double,
         val coherenceLengthMm: Double,
         val phaseMismatchPerMm: Double,
+        val neutralPhaseMismatchPerMm: Double,
+        val plasmaPhaseMismatchPerMm: Double,
+        val gouyPhaseMismatchPerMm: Double,
         val criticalIonizationPercent: Double,
         val regimeNote: String,
     )
+
+    data class GasJetDiagnosticFactors(
+        val absorptionAmplitude: Double,
+        val phaseMatching: Double,
+    )
+
+    fun calculateGasJetDiagnosticFactors(
+        absorptionLengthMm: Double,
+        phaseMismatchPerMm: Double,
+        interactionLengthMm: Double,
+    ): GasJetDiagnosticFactors {
+        val lAbsMm = requirePositive(absorptionLengthMm)
+        val deltaKPerMm = phaseMismatchPerMm.also {
+            require(it.isFinite()) { "Phase mismatch must be finite." }
+        }
+        val lengthMm = requirePositive(interactionLengthMm)
+        val phaseArgument = deltaKPerMm * lengthMm / 2.0
+        val sinc = if (abs(phaseArgument) < 1e-10) {
+            1.0
+        } else {
+            sin(phaseArgument) / phaseArgument
+        }
+        return GasJetDiagnosticFactors(
+            absorptionAmplitude = exp(-lengthMm / (2.0 * lAbsMm)),
+            phaseMatching = (sinc * sinc).coerceIn(0.0, 1.0),
+        )
+    }
 
     fun calculateGasJetPhaseMatching(
         wavelengthNm: Double,
@@ -939,13 +1236,15 @@ object StrongFieldPhysics {
         val pAtm = pPa / 101325.0
         val reM = 2.8179403262e-15
         val nAtmM3 = 2.6867811e25
-        val neutralTerm = (1.0 - eta) * deltaPerAtm
-        val plasmaTerm = eta * (reM * nAtmM3 * wlM * wlM) / (2.0 * Math.PI)
-        val deltaKDispPerM = (2.0 * Math.PI * q / wlM) * pAtm * (neutralTerm - plasmaTerm)
+        val neutralDeltaKPerMm = (2.0 * Math.PI * q / wlM) *
+            pAtm * (1.0 - eta) * deltaPerAtm * 1e-3
+        val plasmaDeltaKPerMm = -(2.0 * Math.PI * q / wlM) *
+            pAtm * eta * (reM * nAtmM3 * wlM * wlM) / (2.0 * Math.PI) * 1e-3
         val deltaKGouyPerM = if (rayleighLengthMm != null && rayleighLengthMm > 0.0) {
             -q / (rayleighLengthMm * 1e-3)
         } else 0.0
-        val totalDeltaKPerMm = (deltaKDispPerM + deltaKGouyPerM) * 1e-3
+        val gouyDeltaKPerMm = deltaKGouyPerM * 1e-3
+        val totalDeltaKPerMm = neutralDeltaKPerMm + plasmaDeltaKPerMm + gouyDeltaKPerMm
         val lCohMm = if (abs(totalDeltaKPerMm) > 1e-9) Math.PI / abs(totalDeltaKPerMm) else 1e6
 
         val critEta = calculateCriticalIonization(wavelengthNm, deltaPerAtm).criticalIonizationPercent
@@ -961,6 +1260,9 @@ object StrongFieldPhysics {
             optimalMediumLengthMm = lOptMm,
             coherenceLengthMm = lCohMm,
             phaseMismatchPerMm = totalDeltaKPerMm,
+            neutralPhaseMismatchPerMm = neutralDeltaKPerMm,
+            plasmaPhaseMismatchPerMm = plasmaDeltaKPerMm,
+            gouyPhaseMismatchPerMm = gouyDeltaKPerMm,
             criticalIonizationPercent = critEta,
             regimeNote = note,
         )

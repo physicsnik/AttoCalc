@@ -2,6 +2,7 @@ package com.xx.attocalc.physics
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class StrongFieldPhysicsTest {
@@ -67,6 +68,16 @@ class StrongFieldPhysicsTest {
         assertEquals(22.40, resSech.wavelengthBandwidthNm, 1e-1)
     }
 
+    @Test fun measuredPulseDurationEstimatesGaussianGddMagnitude() {
+        val transformLimitedFs = 30.0
+        val gddFs2 = 500.0
+        val broadened = StrongFieldPhysics.calculateDispersion(transformLimitedFs, gddFs2).broadenedDurationFs
+        val ratio = broadened / transformLimitedFs
+        val recoveredMagnitude = transformLimitedFs * transformLimitedFs /
+            (4.0 * kotlin.math.ln(2.0)) * kotlin.math.sqrt(ratio * ratio - 1.0)
+        assertEquals(gddFs2, recoveredMagnitude, 1e-8)
+    }
+
     @Test fun pumpProbeTimingCalculation() {
         val resDelay = StrongFieldPhysics.calculatePumpProbeFromDelay(100.0, isRetroreflector = true)
         assertEquals(14.990, resDelay.stageDisplacementUm, 1e-2)
@@ -100,10 +111,147 @@ class StrongFieldPhysicsTest {
         assertEquals(212.3, res.phaseToDelaySensitivityAsPerRad, 1.0)
     }
 
+    @Test fun rabbittTraceIsNormalizedAndPhaseShiftsTheDelayEnergySignal() {
+        val trace = StrongFieldPhysics.sampleRabbittTrace(
+            wavelengthNm = 800.0,
+            ionizationPotentialEv = 15.76,
+            sidebandOrder = 24,
+            relativePhaseDeg = 0.0,
+            sidebandBandwidthEv = 1.0,
+            delaySamples = 81,
+            energySamples = 61,
+        )
+        val shiftedTrace = StrongFieldPhysics.sampleRabbittTrace(
+            wavelengthNm = 800.0,
+            ionizationPotentialEv = 15.76,
+            sidebandOrder = 24,
+            relativePhaseDeg = 90.0,
+            sidebandBandwidthEv = 1.0,
+            delaySamples = 81,
+            energySamples = 61,
+        )
+
+        assertEquals(81, trace.delayCount)
+        assertEquals(61, trace.energyCount)
+        assertEquals(81 * 61, trace.normalizedSignal.size)
+        assertEquals(1f, trace.normalizedSignal.maxOrNull() ?: 0f, 1e-6f)
+        assertEquals(800.0 / 299.792458 / 2.0, trace.oscillationPeriodFs, 1e-9)
+        assertEquals(21.435, trace.meanEnergyEvByDelay[40], 1e-2)
+        assertEquals(listOf(22, 24, 26), trace.nearbySidebandOrders.toList())
+        assertEquals(3, trace.nearbySidebandEnergiesEv.size)
+        assertEquals(listOf(23, 25), trace.oddHarmonicOrders.toList())
+        assertEquals(23 * 1239.841984 / 800.0 - 15.76, trace.oddHarmonicEnergiesEv[0], 1e-6)
+        assertEquals(25 * 1239.841984 / 800.0 - 15.76, trace.oddHarmonicEnergiesEv[1], 1e-6)
+        assertTrue(trace.minEnergyEv < trace.nearbySidebandEnergiesEv.first())
+        assertTrue(trace.maxEnergyEv > trace.oddHarmonicEnergiesEv.last())
+        trace.oddHarmonicEnergiesEv.forEach { oddEnergy ->
+            val energyIndex = (
+                (oddEnergy - trace.minEnergyEv) /
+                    (trace.maxEnergyEv - trace.minEnergyEv) * (trace.energyCount - 1)
+                ).toInt()
+            val oddPeak = (0 until trace.delayCount).maxOf { delayIndex ->
+                trace.signalAt(delayIndex, energyIndex)
+            }
+            assertTrue("Odd harmonic at $oddEnergy eV should be near saturation.", oddPeak > 0.8f)
+        }
+        assertTrue(kotlin.math.abs(trace.signalAt(20, 30) - shiftedTrace.signalAt(20, 30)) > 1e-3f)
+    }
+
+    @Test fun rabbittTraceRejectsSidebandBelowThreshold() {
+        assertThrows(IllegalArgumentException::class.java) {
+            StrongFieldPhysics.sampleRabbittTrace(
+                wavelengthNm = 800.0,
+                ionizationPotentialEv = 15.76,
+                sidebandOrder = 10,
+                relativePhaseDeg = 0.0,
+                sidebandBandwidthEv = 1.0,
+            )
+        }
+    }
+
+    @Test fun rabbittOddHarmonicsUseTheSidebandEnergyWidth() {
+        val bandwidthEv = 0.1
+        val trace = StrongFieldPhysics.sampleRabbittTrace(
+            wavelengthNm = 800.0,
+            ionizationPotentialEv = 15.76,
+            sidebandOrder = 24,
+            relativePhaseDeg = 0.0,
+            sidebandBandwidthEv = bandwidthEv,
+            delaySamples = 3,
+            energySamples = 10_001,
+        )
+        val oddEnergyEv = trace.oddHarmonicEnergiesEv.first()
+        fun signalAtEnergy(energyEv: Double): Float {
+            val energyIndex = (
+                (energyEv - trace.minEnergyEv) /
+                    (trace.maxEnergyEv - trace.minEnergyEv) * (trace.energyCount - 1)
+                ).toInt().coerceIn(0, trace.energyCount - 1)
+            return trace.signalAt(1, energyIndex)
+        }
+
+        assertEquals(1.0, signalAtEnergy(oddEnergyEv).toDouble(), 0.01)
+        assertEquals(0.5, signalAtEnergy(oddEnergyEv + bandwidthEv / 2.0).toDouble(), 0.03)
+    }
+
     @Test fun attosecondStreakingCalculation() {
         val res = StrongFieldPhysics.calculateAttosecondStreaking(1e12, 800.0, 30.0)
         assertTrue(res.vectorPotentialA0Au > 0.0)
         assertTrue(res.maxEnergyShiftEv > 0.0)
+    }
+
+    @Test fun attosecondStreakingTraceHasNormalizedDelayEnergySignal() {
+        val trace = StrongFieldPhysics.sampleAttosecondStreakingTrace(
+            irIntensityWcm2 = 1e12,
+            irWavelengthNm = 800.0,
+            photoelectronKineticEnergyEv = 30.0,
+            irPulseDurationFs = 8.0,
+            xuvPulseDurationAs = 200.0,
+            xuvBandwidthEv = 5.0,
+            xuvChirpEvPerFs = 0.0,
+            delaySamples = 81,
+            energySamples = 71,
+        )
+
+        assertEquals(81, trace.delayCount)
+        assertEquals(71, trace.energyCount)
+        assertEquals(81 * 71, trace.normalizedSignal.size)
+        assertEquals(1f, trace.normalizedSignal.maxOrNull() ?: 0f, 1e-6f)
+        assertTrue(trace.normalizedSignal.all { it in 0f..1f })
+        assertTrue(trace.meanEnergyEvByDelay.maxOrNull()!! > trace.meanEnergyEvByDelay.minOrNull()!!)
+        assertEquals(-12.0, trace.minDelayFs, 1e-9)
+        assertEquals(12.0, trace.maxDelayFs, 1e-9)
+        assertEquals(3.0 * 8.0, trace.maxDelayFs - trace.minDelayFs, 1e-9)
+
+        val chirpedTrace = StrongFieldPhysics.sampleAttosecondStreakingTrace(
+            irIntensityWcm2 = 1e12,
+            irWavelengthNm = 800.0,
+            photoelectronKineticEnergyEv = 30.0,
+            irPulseDurationFs = 8.0,
+            xuvPulseDurationAs = 200.0,
+            xuvBandwidthEv = 5.0,
+            xuvChirpEvPerFs = 10.0,
+            delaySamples = 81,
+            energySamples = 71,
+        )
+        assertTrue(chirpedTrace.maxEnergyEv - chirpedTrace.minEnergyEv > trace.maxEnergyEv - trace.minEnergyEv)
+
+        val phaseShiftedTrace = StrongFieldPhysics.sampleAttosecondStreakingTrace(
+            irIntensityWcm2 = 1e12,
+            irWavelengthNm = 800.0,
+            photoelectronKineticEnergyEv = 30.0,
+            irPulseDurationFs = 8.0,
+            xuvPulseDurationAs = 200.0,
+            xuvBandwidthEv = 5.0,
+            xuvChirpEvPerFs = 0.0,
+            carrierEnvelopePhaseDeg = 90.0,
+            delaySamples = 81,
+            energySamples = 71,
+        )
+        assertTrue(
+            phaseShiftedTrace.meanEnergyEvByDelay.indices.any {
+                kotlin.math.abs(phaseShiftedTrace.meanEnergyEvByDelay[it] - trace.meanEnergyEvByDelay[it]) > 0.1
+            }
+        )
     }
 
     @Test fun criticalIonizationCalculation() {
@@ -127,6 +275,20 @@ class StrongFieldPhysicsTest {
         assertEquals(1.06, res.bIntegralRad, 0.05)
         // P_crit for fused silica at 800nm is ~2.45 MW
         assertEquals(2.45, res.criticalPowerMw, 0.1)
+    }
+
+    @Test fun gaussianWeightedBIntegralAppliesBeamPulseAndFocusAveraging() {
+        val result = StrongFieldPhysics.calculateGaussianWeightedBIntegral(
+            peakBIntegralRad = 1.0,
+            wavelengthNm = 800.0,
+            mediumThicknessMm = 1.0,
+            linearRefractiveIndex = 1.45,
+            waistRadiusUm = 25.0,
+        )
+        assertTrue(result.rayleighLengthMm > 0.0)
+        assertTrue(result.axialAverageFactor in 0.0..1.0)
+        assertTrue(result.weightedBIntegralRad > 0.0)
+        assertTrue(result.weightedBIntegralRad < 1.0 / (2.0 * kotlin.math.sqrt(2.0)))
     }
 
     @Test fun opticsToFocusAndRelativisticScaling() {
@@ -199,6 +361,24 @@ class StrongFieldPhysicsTest {
         assertTrue(pm.absorptionLengthMm > 0.1)
         assertEquals(3.0 * pm.absorptionLengthMm, pm.optimalMediumLengthMm, 1e-4)
         assertTrue(pm.coherenceLengthMm > 0.0)
+        assertEquals(
+            pm.phaseMismatchPerMm,
+            pm.neutralPhaseMismatchPerMm + pm.plasmaPhaseMismatchPerMm + pm.gouyPhaseMismatchPerMm,
+            1e-10
+        )
+        val zeroMismatchFactors = StrongFieldPhysics.calculateGasJetDiagnosticFactors(
+            absorptionLengthMm = 2.0,
+            phaseMismatchPerMm = 0.0,
+            interactionLengthMm = 3.0,
+        )
+        assertEquals(kotlin.math.exp(-0.75), zeroMismatchFactors.absorptionAmplitude, 1e-12)
+        assertEquals(1.0, zeroMismatchFactors.phaseMatching, 1e-12)
+        val mismatchedFactors = StrongFieldPhysics.calculateGasJetDiagnosticFactors(
+            absorptionLengthMm = 2.0,
+            phaseMismatchPerMm = Math.PI,
+            interactionLengthMm = 2.0,
+        )
+        assertEquals(0.0, mismatchedFactors.phaseMatching, 1e-12)
 
         val flux = StrongFieldPhysics.calculateXuvFluxFromEnergy(
             photonEnergyEv = 38.75,

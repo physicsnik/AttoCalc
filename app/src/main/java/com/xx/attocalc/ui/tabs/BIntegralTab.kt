@@ -27,6 +27,7 @@ fun BIntegralTab(sessionState: AttoCalcSessionState) {
 
     var customN0Input by rememberSaveable { mutableStateOf("1.500") }
     var customN2Input by rememberSaveable { mutableStateOf("2.5") }
+    var waistRadiusUmInput by rememberSaveable { mutableStateOf("") }
 
     val materials = StrongFieldPhysics.nonlinearMaterials
     val currentMaterial = materials.getOrElse(selectedMaterialIndex) { materials[0] }
@@ -99,6 +100,17 @@ fun BIntegralTab(sessionState: AttoCalcSessionState) {
         Text("Optional Self-Focusing Peak Power Inputs:", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
         NumberField("Pulse energy (optional)", sessionState.bIntPulseEnergy, { sessionState.bIntPulseEnergy = it }, "µJ")
         NumberField("Pulse duration (optional)", sessionState.bIntPulseDuration, { sessionState.bIntPulseDuration = it }, "fs")
+        NumberField(
+            "Gaussian beam waist radius (optional)",
+            waistRadiusUmInput,
+            { waistRadiusUmInput = it },
+            "µm"
+        )
+        Text(
+            "When supplied, reports an energy-weighted Gaussian estimate (transverse and temporal weighting, with the waist at the medium center) alongside the peak on-axis B-integral.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
 
         if (wl == null || i0 == null || thick == null || n0Val == null || n2Cm2WVal == null || wl <= 0 || i0 <= 0 || thick <= 0 || n0Val <= 0 || n2Cm2WVal == 0.0) {
             Text("Enter valid positive values for laser & medium parameters (n₂ ≠ 0).", color = MaterialTheme.colorScheme.error)
@@ -109,6 +121,23 @@ fun BIntegralTab(sessionState: AttoCalcSessionState) {
                 "B-Integral (nonlinear phase)" to "${format(res.bIntegralRad, 3)} rad (${format(res.bIntegralRad / (2.0 * Math.PI), 3)} 2π)",
                 "Critical power P_crit" to if (res.criticalPowerMw >= 1000) "${format(res.criticalPowerGw, 3)} GW" else "${format(res.criticalPowerMw, 2)} MW"
             )
+            val waistRadiusUm = waistRadiusUmInput.toDoubleOrNull()
+            if (waistRadiusUm != null && waistRadiusUm.isFinite() && waistRadiusUm > 0) {
+                val gaussianResult = StrongFieldPhysics.calculateGaussianWeightedBIntegral(
+                    peakBIntegralRad = res.bIntegralRad,
+                    wavelengthNm = wl,
+                    mediumThicknessMm = thick,
+                    linearRefractiveIndex = n0Val,
+                    waistRadiusUm = waistRadiusUm
+                )
+                rows.add("Gaussian beam/pulse weighted B" to "${format(gaussianResult.weightedBIntegralRad, 3)} rad")
+                rows.add("Rayleigh length z_R" to "${format(gaussianResult.rayleighLengthMm, 3)} mm")
+            } else if (waistRadiusUmInput.isNotBlank()) {
+                Text(
+                    "Gaussian waist radius must be finite and positive.",
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
 
             if (res.laserPeakPowerMw > 0) {
                 rows.add(
@@ -143,7 +172,8 @@ fun BIntegralTab(sessionState: AttoCalcSessionState) {
 
         FormulaCard(
             formulas = listOf(
-                "B-Integral B" to "(2π / λ₀) n₂ I₀ L",
+                "Peak on-axis B" to "(2π / λ₀) n₂ I₀ L",
+                "Gaussian spatial/temporal weighting" to "B_peak / (2√2), plus on-axis focus variation",
                 "Critical power P_crit" to "3.77 λ₀² / (8π n₀ n₂)",
                 "Self-focusing limit" to "Keep P_peak < P_crit",
                 "Phase distortion limit" to "Keep B < 3–5 rad"

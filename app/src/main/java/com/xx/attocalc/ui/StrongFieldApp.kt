@@ -3,15 +3,9 @@ package com.xx.attocalc.ui
 import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
@@ -25,24 +19,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.xx.attocalc.R
 import com.xx.attocalc.data.AttoCalcSessionState
 import com.xx.attocalc.ui.components.AdBannerBar
-import com.xx.attocalc.ui.components.AllToolsBottomSheet
+import com.xx.attocalc.ui.components.AllToolsDashboard
 import com.xx.attocalc.ui.components.AmoConstantsBottomSheet
 import com.xx.attocalc.ui.components.CalculatorTabInfo
 import com.xx.attocalc.ui.components.ExperimentPresetsBottomSheet
 import com.xx.attocalc.ui.tabs.*
 import com.xx.attocalc.ui.theme.AppThemeMode
 import com.xx.attocalc.ui.theme.StrongFieldTheme
-import kotlinx.coroutines.launch
 
 private const val PREFERENCES_NAME = "attocalc_preferences"
 private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
@@ -129,32 +119,69 @@ private fun CalculatorHome(
     onExitConfirmed: () -> Unit
 ) {
     val context = LocalContext.current
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var selectedTab by rememberSaveable { mutableStateOf<Int?>(null) }
+    var selectedAttosecondSection by rememberSaveable { mutableIntStateOf(0) }
     var showingSettings by rememberSaveable { mutableStateOf(false) }
     var showingExitConfirmation by rememberSaveable { mutableStateOf(false) }
     var showingConstantsSheet by remember { mutableStateOf(false) }
     var showingPresetsSheet by remember { mutableStateOf(false) }
-    var showingAllToolsSheet by remember { mutableStateOf(false) }
 
     val tabs = remember {
         listOf(
-            CalculatorTabInfo("Strong Field", "Strong field calculator", "Up, Keldysh, HHG cutoff, BSI & ADK yield"),
-            CalculatorTabInfo("Dispersion", "Dispersion calculator", "GDD/TOD stack, Sellmeier, grating & prism"),
-            CalculatorTabInfo("Transform Limit", "Transform limit calculator", "Pulse duration ↔ bandwidth (Gaussian & sech²)"),
-            CalculatorTabInfo("Pump-Probe", "Pump-probe calculator", "Delay stage translation & optical path"),
-            CalculatorTabInfo("Beam & Focus", "Beam and focus calculator", "Waist, lens focus, caustic & relativistic a₀"),
-            CalculatorTabInfo("Attosecond Science", "Attosecond science calculator", "RABBITT, streaking, gas jet HHG & XUV flux"),
-            CalculatorTabInfo("B-Integral", "B-integral calculator", "Nonlinear phase shift & critical power P_crit"),
-            CalculatorTabInfo("Spectrometers", "Spectrometer calibration calculator", "eTOF, VMI & XUV grazing grating"),
-            CalculatorTabInfo("Unit Converter", "Unit converter", "SI & atomic units (a.u.) conversion")
+            CalculatorTabInfo(
+                "Attosecond Streaking",
+                "Attosecond streaking calculator",
+                "Streaking parameters and delay-energy trace",
+                AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
+                attosecondSectionIndex = 1
+            ),
+            CalculatorTabInfo(
+                "RABBITT",
+                "RABBITT calculator",
+                "Sidebands, phase and delay trace",
+                AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
+                attosecondSectionIndex = 0
+            ),
+            CalculatorTabInfo(
+                "Gas Jet & Phase Matching",
+                "Gas jet and phase matching calculator",
+                "HHG absorption, coherence & ionization",
+                AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
+                attosecondSectionIndex = 2
+            ),
+            CalculatorTabInfo(
+                "Filter Transmission",
+                "XUV filter transmission calculator",
+                "Filter transmission and HHG comb",
+                AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
+                attosecondSectionIndex = 4
+            ),
+            CalculatorTabInfo("Strong Field", "Strong field calculator", "Up, Keldysh, cutoff, BSI & ADK", AttoCalcSessionState.TAB_STRONG_FIELD),
+            CalculatorTabInfo("Spectrometers", "Spectrometer calibration calculator", "eTOF, VMI & XUV grating", AttoCalcSessionState.TAB_SPECTROMETER),
+            CalculatorTabInfo(
+                "Energy ↔ Photons",
+                "XUV energy and photon converter",
+                "XUV pulse energy and photon count",
+                AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
+                attosecondSectionIndex = 3
+            ),
+            CalculatorTabInfo("Beam & Focus", "Beam and focus calculator", "Waist, focus, caustic & a₀", AttoCalcSessionState.TAB_BEAM_FOCUS),
+            CalculatorTabInfo("Transform Limit", "Transform limit calculator", "Pulse duration ↔ bandwidth", AttoCalcSessionState.TAB_TRANSFORM_LIMIT),
+            CalculatorTabInfo("Optical Cycles", "Optical cycle calculator", "Wavelength, period & pulse cycles", AttoCalcSessionState.TAB_OPTICAL_CYCLE),
+            CalculatorTabInfo("Dispersion", "Dispersion calculator", "GDD/TOD, Sellmeier, gratings & prisms", AttoCalcSessionState.TAB_DISPERSION),
+            CalculatorTabInfo("Pump-Probe", "Pump-probe calculator", "Delay stage & optical path", AttoCalcSessionState.TAB_PUMP_PROBE),
+            CalculatorTabInfo("B-Integral", "B-integral calculator", "Nonlinear phase & critical power", AttoCalcSessionState.TAB_B_INTEGRAL),
+            CalculatorTabInfo("Unit Converter", "Unit converter", "SI & atomic units", AttoCalcSessionState.TAB_UNIT_CONVERTER),
         )
     }
 
-    BackHandler(enabled = showingSettings || confirmExit) {
+    BackHandler(enabled = showingSettings || selectedTab != null || confirmExit) {
         if (showingExitConfirmation) {
             showingExitConfirmation = false
         } else if (showingSettings) {
             showingSettings = false
+        } else if (selectedTab != null) {
+            selectedTab = null
         } else {
             showingExitConfirmation = true
         }
@@ -168,15 +195,27 @@ private fun CalculatorHome(
                     title = {
                         Text(
                             if (showingSettings) stringResource(R.string.settings_title)
-                            else stringResource(R.string.app_name)
+                            else selectedTab?.let { activeIndex ->
+                                tabs.firstOrNull {
+                                    it.calculatorIndex == activeIndex &&
+                                        (activeIndex != AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE ||
+                                            it.attosecondSectionIndex == selectedAttosecondSection)
+                                }?.title ?: "Attosecond Science"
+                            } ?: stringResource(R.string.app_name)
                         )
                     },
                     navigationIcon = {
-                        if (showingSettings) {
+                        if (showingSettings || selectedTab != null) {
                             IconButton(
-                                onClick = { showingSettings = false },
+                                onClick = {
+                                    if (showingSettings) showingSettings = false else selectedTab = null
+                                },
                                 modifier = Modifier.semantics {
-                                    contentDescription = "Back to calculator"
+                                    contentDescription = if (showingSettings) {
+                                        "Back to calculator"
+                                    } else {
+                                        "Back to all tools"
+                                    }
                                 }
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -200,14 +239,6 @@ private fun CalculatorHome(
                                 }
                             ) {
                                 Icon(Icons.Default.Functions, contentDescription = null)
-                            }
-                            IconButton(
-                                onClick = { showingAllToolsSheet = true },
-                                modifier = Modifier.semantics {
-                                    contentDescription = "Browse all calculator tools"
-                                }
-                            ) {
-                                Icon(Icons.Default.Apps, contentDescription = null)
                             }
                             val (themeIcon, themeTint) = when (themeMode) {
                                 AppThemeMode.SYSTEM -> Icons.Default.BrightnessAuto to MaterialTheme.colorScheme.onSurface
@@ -267,13 +298,34 @@ private fun CalculatorHome(
                     modifier = Modifier.padding(padding)
                 )
             } else {
-                CalculatorContent(
-                    tabs = tabs,
-                    sessionState = sessionState,
-                    selectedTab = selectedTab,
-                    onTabSelected = { selectedTab = it },
-                    modifier = Modifier.padding(padding)
-                )
+                val activeTab = selectedTab
+                if (activeTab == null) {
+                    AllToolsDashboard(
+                        tabs = tabs,
+                        onSelectTab = {
+                            selectedTab = it.calculatorIndex
+                            it.attosecondSectionIndex?.let { section ->
+                                selectedAttosecondSection = section
+                            }
+                        },
+                        modifier = Modifier.padding(padding)
+                    )
+                } else {
+                    CalculatorContent(
+                        sessionState = sessionState,
+                        selectedTab = activeTab,
+                        onTabSelected = {
+                            selectedTab = it
+                            if (it == AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE &&
+                                selectedAttosecondSection !in 0..3
+                            ) {
+                                selectedAttosecondSection = 0
+                            }
+                        },
+                        attosecondSection = selectedAttosecondSection,
+                        modifier = Modifier.padding(padding)
+                    )
+                }
             }
         }
     }
@@ -284,15 +336,6 @@ private fun CalculatorHome(
     if (showingPresetsSheet) {
         ExperimentPresetsBottomSheet(sessionState = sessionState, onDismiss = { showingPresetsSheet = false })
     }
-    if (showingAllToolsSheet) {
-        AllToolsBottomSheet(
-            tabs = tabs,
-            selectedTab = selectedTab,
-            onSelectTab = { selectedTab = it },
-            onDismiss = { showingAllToolsSheet = false }
-        )
-    }
-
     if (showingExitConfirmation) {
         AlertDialog(
             onDismissRequest = { showingExitConfirmation = false },
@@ -314,92 +357,41 @@ private fun CalculatorHome(
 
 @Composable
 private fun CalculatorContent(
-    tabs: List<CalculatorTabInfo>,
     sessionState: AttoCalcSessionState,
     selectedTab: Int,
     onTabSelected: (Int) -> Unit,
+    attosecondSection: Int,
     modifier: Modifier = Modifier
 ) {
-    val pagerState = rememberPagerState(initialPage = selectedTab, pageCount = { tabs.size })
-    val chipScrollState = rememberScrollState()
-    val scope = rememberCoroutineScope()
-
-    // Sync pager -> selectedTab
-    LaunchedEffect(pagerState.currentPage) {
-        if (selectedTab != pagerState.currentPage) {
-            onTabSelected(pagerState.currentPage)
-        }
-    }
-
-    // Sync selectedTab -> pager
-    LaunchedEffect(selectedTab) {
-        if (pagerState.currentPage != selectedTab) {
-            pagerState.animateScrollToPage(selectedTab)
-        }
-        val approxOffset = (selectedTab * 160).coerceAtMost(chipScrollState.maxValue)
-        chipScrollState.animateScrollTo(approxOffset)
-    }
-
     // Handle cross-tab jump requests (e.g., from Beam & Focus "Send to...")
     LaunchedEffect(sessionState.requestedTabIndex) {
         val target = sessionState.requestedTabIndex
-        if (target in tabs.indices) {
+        if (target in 0..AttoCalcSessionState.TAB_OPTICAL_CYCLE) {
             onTabSelected(target)
             sessionState.requestedTabIndex = -1
         }
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Row(
+    Box(modifier = modifier.fillMaxSize()) {
+        Box(
             Modifier
-                .fillMaxWidth()
-                .horizontalScroll(chipScrollState)
-                .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                .fillMaxSize()
+                .padding(horizontal = 16.dp)
         ) {
-            tabs.forEachIndexed { index, tab ->
-                FilterChip(
-                    selected = selectedTab == index,
-                    onClick = {
-                        onTabSelected(index)
-                        scope.launch { pagerState.animateScrollToPage(index) }
-                    },
-                    label = { Text(tab.title, maxLines = 1) },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .semantics {
-                            contentDescription = tab.contentDescription
-                            role = Role.Tab
-                            selected = selectedTab == index
-                        }
+            when (selectedTab) {
+                AttoCalcSessionState.TAB_STRONG_FIELD -> StrongFieldTab(sessionState)
+                AttoCalcSessionState.TAB_DISPERSION -> DispersionTab(sessionState)
+                AttoCalcSessionState.TAB_TRANSFORM_LIMIT -> TransformLimitTab(sessionState)
+                AttoCalcSessionState.TAB_PUMP_PROBE -> PumpProbeTab()
+                AttoCalcSessionState.TAB_BEAM_FOCUS -> BeamFocusTab(sessionState)
+                AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE -> AttosecondScienceTab(
+                    sessionState = sessionState,
+                    selectedSectionIndex = attosecondSection
                 )
-            }
-        }
-
-        HorizontalDivider()
-
-        HorizontalPager(
-            state = pagerState,
-            modifier = Modifier.fillMaxSize(),
-            beyondViewportPageCount = 1
-        ) { page ->
-            Box(Modifier.fillMaxSize()) {
-                when (page) {
-                    AttoCalcSessionState.TAB_STRONG_FIELD -> StrongFieldTab(sessionState)
-                    AttoCalcSessionState.TAB_DISPERSION -> DispersionTab(sessionState)
-                    AttoCalcSessionState.TAB_TRANSFORM_LIMIT -> TransformLimitTab(sessionState)
-                    AttoCalcSessionState.TAB_PUMP_PROBE -> PumpProbeTab()
-                    AttoCalcSessionState.TAB_BEAM_FOCUS -> BeamFocusTab(sessionState)
-                    AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE -> AttosecondScienceTab(sessionState)
-                    AttoCalcSessionState.TAB_B_INTEGRAL -> BIntegralTab(sessionState)
-                    AttoCalcSessionState.TAB_SPECTROMETER -> SpectrometerTab(sessionState)
-                    AttoCalcSessionState.TAB_UNIT_CONVERTER -> UnitConverterTab()
-                }
+                AttoCalcSessionState.TAB_B_INTEGRAL -> BIntegralTab(sessionState)
+                AttoCalcSessionState.TAB_SPECTROMETER -> SpectrometerTab(sessionState)
+                AttoCalcSessionState.TAB_UNIT_CONVERTER -> UnitConverterTab()
+                AttoCalcSessionState.TAB_OPTICAL_CYCLE -> OpticalCycleTab()
             }
         }
     }
