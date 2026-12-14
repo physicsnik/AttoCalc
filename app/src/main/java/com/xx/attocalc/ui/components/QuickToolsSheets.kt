@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.CompareArrows
@@ -424,6 +425,58 @@ fun CompareBeamlinesBottomSheet(
                         modifier = Modifier.weight(1f)
                     ) {
                         Text("Apply Setup B")
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun GlobalLaserStatusBar(
+    sessionState: AttoCalcSessionState,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Surface(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.9f),
+        tonalElevation = 2.dp
+    ) {
+        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Badge(containerColor = MaterialTheme.colorScheme.primary) {
+                        Text("λ: ${sessionState.sfWavelength} nm", color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelSmall)
+                    }
+                    Badge(containerColor = MaterialTheme.colorScheme.secondary) {
+                        Text("τ: ${sessionState.sfPulseDuration} fs", color = MaterialTheme.colorScheme.onSecondary, style = MaterialTheme.typography.labelSmall)
+                    }
+                    Badge(containerColor = MaterialTheme.colorScheme.tertiary) {
+                        Text("I: ${sessionState.sfIntensity} W/cm²", color = MaterialTheme.colorScheme.onTertiary, style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+                TextButton(onClick = { expanded = !expanded }) {
+                    Text(if (expanded) "Hide" else "Sync", style = MaterialTheme.typography.labelSmall)
+                }
+            }
+            if (expanded) {
+                Spacer(Modifier.height(4.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Global lab sync active across all calculators", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = {
+                        sessionState.syncLaserParametersGlobally(
+                            wavelengthNm = sessionState.sfWavelength,
+                            pulseDurationFs = sessionState.sfPulseDuration,
+                            intensityWcm2 = sessionState.sfIntensity
+                        )
+                    }) {
+                        Text("Push to All Tabs", style = MaterialTheme.typography.labelSmall)
                     }
                 }
             }

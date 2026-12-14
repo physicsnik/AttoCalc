@@ -19,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -65,28 +67,40 @@ private fun DrawScope.drawPlotCrosshair(
     drawCircle(color = lineColor, radius = 3.5f, center = Offset(clampedX, clampedY))
 }
 
-private fun Modifier.plotTouchDetector(onTouch: (Offset?) -> Unit): Modifier = this
-    .pointerInput(Unit) {
-        detectTapGestures(
-            onTap = { onTouch(it) },
-            onPress = {
-                onTouch(it)
-                awaitRelease()
-                onTouch(null)
-            }
-        )
-    }
-    .pointerInput(Unit) {
-        detectDragGestures(
-            onDragStart = { onTouch(it) },
-            onDrag = { change, _ ->
-                onTouch(change.position)
-                change.consume()
-            },
-            onDragEnd = { onTouch(null) },
-            onDragCancel = { onTouch(null) }
-        )
-    }
+@Composable
+private fun rememberPlotTouchDetector(onTouch: (Offset?) -> Unit): Modifier {
+    val haptics = LocalHapticFeedback.current
+    return Modifier
+        .pointerInput(Unit) {
+            detectTapGestures(
+                onTap = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onTouch(it)
+                },
+                onPress = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onTouch(it)
+                    awaitRelease()
+                    onTouch(null)
+                }
+            )
+        }
+        .pointerInput(Unit) {
+            detectDragGestures(
+                onDragStart = {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onTouch(it)
+                },
+                onDrag = { change, _ ->
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onTouch(change.position)
+                    change.consume()
+                },
+                onDragEnd = { onTouch(null) },
+                onDragCancel = { onTouch(null) }
+            )
+        }
+}
 
 private val streakingTraceColorStops = listOf(
     0.015f to Color(0xFF101A3A),
