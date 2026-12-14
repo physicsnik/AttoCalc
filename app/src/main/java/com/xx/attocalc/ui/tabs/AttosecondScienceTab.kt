@@ -338,7 +338,7 @@ fun AttosecondScienceTab(
             Text("Attosecond Streaking Parameter Estimator", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
             NumberField(
-                label = "NIR streaking intensity I_IR",
+                label = "Streaking intensity I₀",
                 value = streakingIntensity,
                 onChange = { streakingIntensity = it },
                 suffix = "W/cm²",
@@ -351,7 +351,7 @@ fun AttosecondScienceTab(
                 ResultsCard(
                     title = "Streaking Interaction Results",
                     rows = listOf(
-                        "NIR vector potential A₀" to "${format(str.vectorPotentialA0Au, 4)} a.u.",
+                        "Vector potential A₀" to "${format(str.vectorPotentialA0Au, 4)} a.u.",
                         "Electron momentum p₀" to "${format(str.electronMomentumAu, 4)} a.u.",
                         "Max energy shift ΔE_streak" to "${format(str.maxEnergyShiftEv, 2)} eV",
                         "Max streaking speed (dE_k/dt)" to "${format(str.maxStreakingSlopeEvPerAs, 4)} eV/as"
@@ -378,7 +378,7 @@ fun AttosecondScienceTab(
                 )
             }
             NumberField(
-                "IR pulse duration (intensity FWHM)",
+                "Streaking pulse duration (intensity FWHM)",
                 streakingDurationInput,
                 { streakingDurationInput = it },
                 if (streakingDurationInCycles) "cycles" else "fs"
@@ -401,7 +401,7 @@ fun AttosecondScienceTab(
                 { streakingXuvChirpEvPerFs = it },
                 "eV/fs"
             )
-            NumberField("IR carrier-envelope phase", streakingCepDeg, { streakingCepDeg = it }, "deg")
+            NumberField("Carrier-envelope phase", streakingCepDeg, { streakingCepDeg = it }, "deg")
 
             val durationInput = streakingDurationInput.toDoubleOrNull()
             val irDurationFs = durationInput?.let {
@@ -729,7 +729,7 @@ fun AttosecondScienceTab(
                     1 -> listOf(
                         "Streaking energy shift ΔE" to "-p₀ A(t) = -√(2 E_k) A(t)",
                         "Streaked electron energy" to "E_k(t) = E₀ - p₀A(t) + A²(t)/2",
-                        "IR vector potential" to "A(t) = A₀ exp[-2 ln(2) (t/τ_IR)²] sin(ωt + CEP)",
+                        "Vector potential" to "A(t) = A₀ exp[-2 ln(2) (t/τ_streak)²] sin(ωt + CEP)",
                         "Linear XUV chirp" to "ΔE_XUV(t) = α t"
                     )
                     2 -> listOf(
