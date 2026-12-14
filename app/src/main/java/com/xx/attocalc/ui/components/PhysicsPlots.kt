@@ -17,18 +17,76 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.xx.attocalc.physics.StrongFieldPhysics
 import kotlin.math.ln
+
+private fun DrawScope.drawPlotCrosshair(
+    touch: Offset,
+    padL: Float,
+    padR: Float,
+    padT: Float,
+    padB: Float,
+    lineColor: Color = Color(0xFF00E5FF)
+) {
+    val plotW = size.width - padL - padR
+    val plotH = size.height - padT - padB
+    val clampedX = touch.x.coerceIn(padL, padL + plotW)
+    val clampedY = touch.y.coerceIn(padT, padT + plotH)
+
+    drawLine(
+        color = lineColor.copy(alpha = 0.8f),
+        start = Offset(clampedX, padT),
+        end = Offset(clampedX, padT + plotH),
+        strokeWidth = 1.5f,
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))
+    )
+    drawLine(
+        color = lineColor.copy(alpha = 0.8f),
+        start = Offset(padL, clampedY),
+        end = Offset(padL + plotW, clampedY),
+        strokeWidth = 1.5f,
+        pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 4f))
+    )
+    drawCircle(color = Color.White, radius = 5f, center = Offset(clampedX, clampedY))
+    drawCircle(color = lineColor, radius = 3.5f, center = Offset(clampedX, clampedY))
+}
+
+private fun Modifier.plotTouchDetector(onTouch: (Offset?) -> Unit): Modifier = this
+    .pointerInput(Unit) {
+        detectTapGestures(
+            onTap = { onTouch(it) },
+            onPress = {
+                onTouch(it)
+                awaitRelease()
+                onTouch(null)
+            }
+        )
+    }
+    .pointerInput(Unit) {
+        detectDragGestures(
+            onDragStart = { onTouch(it) },
+            onDrag = { change, _ ->
+                onTouch(change.position)
+                change.consume()
+            },
+            onDragEnd = { onTouch(null) },
+            onDragCancel = { onTouch(null) }
+        )
+    }
 
 private val streakingTraceColorStops = listOf(
     0.015f to Color(0xFF101A3A),

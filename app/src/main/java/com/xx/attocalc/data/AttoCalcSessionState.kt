@@ -92,9 +92,12 @@ class AttoCalcSessionState(
     val customMaterials = mutableStateListOf<CustomMaterialPreset>()
 
     init {
-        loadPresets()
-        loadCustomGases()
-        loadCustomMaterials()
+        runCatching { loadPresets() }
+        runCatching { loadCustomGases() }
+        runCatching { loadCustomMaterials() }
+        if (savedPresets.isEmpty()) {
+            savedPresets.addAll(defaultExperimentPresets())
+        }
     }
 
     fun sendBeamFocusToStrongField(
@@ -321,19 +324,21 @@ class AttoCalcSessionState(
     }
 
     private fun persistCustomGases() {
-        val array = JSONArray()
-        customGases.forEach { g ->
-            array.put(
-                JSONObject().apply {
-                    put("id", g.id)
-                    put("name", g.name)
-                    put("ipEv", g.ipEv)
-                    put("absCrossSectionMb", g.absCrossSectionMb)
-                    put("deltaPerAtm", g.deltaPerAtm)
-                }
-            )
+        runCatching {
+            val array = JSONArray()
+            customGases.forEach { g ->
+                array.put(
+                    JSONObject().apply {
+                        put("id", g.id)
+                        put("name", g.name)
+                        put("ipEv", g.ipEv)
+                        put("absCrossSectionMb", g.absCrossSectionMb)
+                        put("deltaPerAtm", g.deltaPerAtm)
+                    }
+                )
+            }
+            preferences.edit().putString(KEY_CUSTOM_GASES, array.toString()).apply()
         }
-        preferences.edit().putString(KEY_CUSTOM_GASES, array.toString()).apply()
     }
 
     private fun loadCustomMaterials() {
@@ -360,22 +365,24 @@ class AttoCalcSessionState(
     }
 
     private fun persistCustomMaterials() {
-        val array = JSONArray()
-        customMaterials.forEach { m ->
-            array.put(
-                JSONObject().apply {
-                    put("id", m.id)
-                    put("name", m.name)
-                    put("b1", m.b1)
-                    put("c1", m.c1)
-                    put("b2", m.b2)
-                    put("c2", m.c2)
-                    put("b3", m.b3)
-                    put("c3", m.c3)
-                }
-            )
+        runCatching {
+            val array = JSONArray()
+            customMaterials.forEach { m ->
+                array.put(
+                    JSONObject().apply {
+                        put("id", m.id)
+                        put("name", m.name)
+                        put("b1", m.b1)
+                        put("c1", m.c1)
+                        put("b2", m.b2)
+                        put("c2", m.c2)
+                        put("b3", m.b3)
+                        put("c3", m.c3)
+                    }
+                )
+            }
+            preferences.edit().putString(KEY_CUSTOM_MATERIALS, array.toString()).apply()
         }
-        preferences.edit().putString(KEY_CUSTOM_MATERIALS, array.toString()).apply()
     }
 
     companion object {
