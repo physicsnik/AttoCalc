@@ -65,7 +65,7 @@ fun DispersionTab(sessionState: AttoCalcSessionState) {
     var compensationGdd by rememberSaveable { mutableStateOf("0") }
     var compensationTod by rememberSaveable { mutableStateOf("0") }
 
-    val materials = StrongFieldPhysics.opticalMaterials
+    val materials = sessionState.allSellmeierMaterials()
     val currentMaterial = materials.getOrElse(selectedMaterialIndex) { materials[0] }
     val modeLabels = listOf("Direct GDD", "Single Material", "Beamline Stack", "Compressors", "Wavelength Tune")
 

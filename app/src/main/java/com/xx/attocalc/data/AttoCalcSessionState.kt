@@ -7,6 +7,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.xx.attocalc.physics.StrongFieldPhysics
+import com.xx.attocalc.ui.components.Preset
+import com.xx.attocalc.ui.components.presets
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -20,6 +23,22 @@ data class ExperimentPreset(
     val beamDiameterFwhmUm: String,
     val gasPreset: String,
     val ionizationPotentialEv: String,
+)
+
+data class CustomGasPreset(
+    val id: String,
+    val name: String,
+    val ipEv: Double,
+    val absCrossSectionMb: Double = 22.0,
+    val deltaPerAtm: Double = 2.8e-4,
+)
+
+data class CustomMaterialPreset(
+    val id: String,
+    val name: String,
+    val b1: Double, val c1: Double,
+    val b2: Double, val c2: Double,
+    val b3: Double, val c3: Double,
 )
 
 @Stable
@@ -68,8 +87,14 @@ class AttoCalcSessionState(
     // --- Saved Experiment Presets ---
     val savedPresets = mutableStateListOf<ExperimentPreset>()
 
+    // --- Custom Species & Materials ---
+    val customGases = mutableStateListOf<CustomGasPreset>()
+    val customMaterials = mutableStateListOf<CustomMaterialPreset>()
+
     init {
         loadPresets()
+        loadCustomGases()
+        loadCustomMaterials()
     }
 
     fun sendBeamFocusToStrongField(
@@ -168,6 +193,64 @@ class AttoCalcSessionState(
         persistPresets()
     }
 
+    fun addCustomGas(name: String, ipEv: Double, crossSectionMb: Double = 22.0, deltaPerAtm: Double = 2.8e-4) {
+        if (name.isBlank() || ipEv <= 0.0) return
+        val gas = CustomGasPreset(
+            id = System.currentTimeMillis().toString(),
+            name = name.trim(),
+            ipEv = ipEv,
+            absCrossSectionMb = crossSectionMb,
+            deltaPerAtm = deltaPerAtm,
+        )
+        customGases.add(0, gas)
+        persistCustomGases()
+    }
+
+    fun deleteCustomGas(id: String) {
+        customGases.removeAll { it.id == id }
+        persistCustomGases()
+    }
+
+    fun addCustomMaterial(
+        name: String,
+        b1: Double, c1: Double,
+        b2: Double, c2: Double,
+        b3: Double, c3: Double,
+    ) {
+        if (name.isBlank()) return
+        val mat = CustomMaterialPreset(
+            id = System.currentTimeMillis().toString(),
+            name = name.trim(),
+            b1 = b1, c1 = c1,
+            b2 = b2, c2 = c2,
+            b3 = b3, c3 = c3,
+        )
+        customMaterials.add(0, mat)
+        persistCustomMaterials()
+    }
+
+    fun deleteCustomMaterial(id: String) {
+        customMaterials.removeAll { it.id == id }
+        persistCustomMaterials()
+    }
+
+    fun allGasPresets(): List<Preset> {
+        val user = customGases.map { Preset(it.name, it.ipEv) }
+        return presets + user
+    }
+
+    fun allHhgGasTargets(): List<StrongFieldPhysics.HhgGasTarget> {
+        val user = customGases.map { StrongFieldPhysics.HhgGasTarget(it.name, it.deltaPerAtm, it.absCrossSectionMb) }
+        return StrongFieldPhysics.hhgGasTargets + user
+    }
+
+    fun allSellmeierMaterials(): List<StrongFieldPhysics.SellmeierCoefficients> {
+        val user = customMaterials.map {
+            StrongFieldPhysics.SellmeierCoefficients(it.name, it.b1, it.c1, it.b2, it.c2, it.b3, it.c3)
+        }
+        return StrongFieldPhysics.opticalMaterials + user
+    }
+
     private fun loadPresets() {
         savedPresets.clear()
         val raw = preferences.getString(KEY_EXPERIMENT_PRESETS, null)
@@ -217,8 +300,88 @@ class AttoCalcSessionState(
         preferences.edit().putString(KEY_EXPERIMENT_PRESETS, array.toString()).apply()
     }
 
+    private fun loadCustomGases() {
+        customGases.clear()
+        val raw = preferences.getString(KEY_CUSTOM_GASES, null) ?: return
+        runCatching {
+            val array = JSONArray(raw)
+            for (i in 0 until array.length()) {
+                val obj = array.getJSONObject(i)
+                customGases.add(
+                    CustomGasPreset(
+                        id = obj.optString("id", i.toString()),
+                        name = obj.optString("name", "Custom Gas"),
+                        ipEv = obj.optDouble("ipEv", 15.0),
+                        absCrossSectionMb = obj.optDouble("absCrossSectionMb", 22.0),
+                        deltaPerAtm = obj.optDouble("deltaPerAtm", 2.8e-4),
+                    )
+                )
+            }
+        }
+    }
+
+    private fun persistCustomGases() {
+        val array = JSONArray()
+        customGases.forEach { g ->
+            array.put(
+                JSONObject().apply {
+                    put("id", g.id)
+                    put("name", g.name)
+                    put("ipEv", g.ipEv)
+                    put("absCrossSectionMb", g.absCrossSectionMb)
+                    put("deltaPerAtm", g.deltaPerAtm)
+                }
+            )
+        }
+        preferences.edit().putString(KEY_CUSTOM_GASES, array.toString()).apply()
+    }
+
+    private fun loadCustomMaterials() {
+        customMaterials.clear()
+        val raw = preferences.getString(KEY_CUSTOM_MATERIALS, null) ?: return
+        runCatching {
+            val array = JSONArray(raw)
+            for (i in 0 until array.length()) {
+                val obj = array.getJSONObject(i)
+                customMaterials.add(
+                    CustomMaterialPreset(
+                        id = obj.optString("id", i.toString()),
+                        name = obj.optString("name", "Custom Material"),
+                        b1 = obj.optDouble("b1", 1.0),
+                        c1 = obj.optDouble("c1", 0.01),
+                        b2 = obj.optDouble("b2", 0.0),
+                        c2 = obj.optDouble("c2", 0.0),
+                        b3 = obj.optDouble("b3", 0.0),
+                        c3 = obj.optDouble("c3", 0.0),
+                    )
+                )
+            }
+        }
+    }
+
+    private fun persistCustomMaterials() {
+        val array = JSONArray()
+        customMaterials.forEach { m ->
+            array.put(
+                JSONObject().apply {
+                    put("id", m.id)
+                    put("name", m.name)
+                    put("b1", m.b1)
+                    put("c1", m.c1)
+                    put("b2", m.b2)
+                    put("c2", m.c2)
+                    put("b3", m.b3)
+                    put("c3", m.c3)
+                }
+            )
+        }
+        preferences.edit().putString(KEY_CUSTOM_MATERIALS, array.toString()).apply()
+    }
+
     companion object {
         private const val KEY_EXPERIMENT_PRESETS = "experiment_presets_v1"
+        private const val KEY_CUSTOM_GASES = "custom_gases_v1"
+        private const val KEY_CUSTOM_MATERIALS = "custom_materials_v1"
 
         const val TAB_STRONG_FIELD = 0
         const val TAB_DISPERSION = 1

@@ -444,4 +444,14 @@ class StrongFieldPhysicsTest {
         val transAl = StrongFieldPhysics.metallicFilterTransmission("Aluminum (Al)", 40.0)
         assertTrue(transAl > 0.3)
     }
+
+    @Test fun beamlineComparisonPhysics() {
+        val up800 = StrongFieldPhysics.ponderomotiveEnergyEv(2e14, 800.0)
+        val up1030 = StrongFieldPhysics.ponderomotiveEnergyEv(4e14, 1030.0)
+        assertTrue("Higher intensity and wavelength yield larger Up", up1030 > up800)
+
+        val cutoff800 = 15.760 + 3.17 * up800
+        val cutoff1030 = 21.565 + 3.17 * up1030
+        assertTrue("Yb 1030nm setup reaches higher HHG cutoff", cutoff1030 > cutoff800)
+    }
 }

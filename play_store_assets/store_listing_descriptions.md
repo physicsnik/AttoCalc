@@ -42,9 +42,10 @@
 
 ## 🎁 Release Notes / What's New (v1.0.45)
 
+- **Side-by-Side Laser Beamline Comparison**: Contrast two laser setups side-by-side with ratio matrix badges ($\lambda_0, \tau_0, I_0, U_p, \gamma, E_{\text{cutoff}}$).
+- **Custom Species & Sellmeier Materials Manager**: Save custom target gas species ($I_p$) and custom optical materials ($B_i, C_i$) that integrate into calculator dropdowns.
 - **Attosecond Streaking & RABBITT Simulators**: Added 2D delay–energy trace simulation, photoelectron spectra, and PNG/CSV trace export.
 - **Gas Jet & HHG Phase Matching**: Added density, absorption length, coherence length, critical plasma ionization, and log-scaled pressure diagnostic plots.
 - **Optical Cycle Calculator**: Fast conversions between wavelength, optical period, pulse duration, and cycle count.
 - **ADK Ionization Yield Plot**: Interactive time-resolved ADK yield envelope plot $\eta(t)$.
-- **Enhanced Multi-Element Dispersion & Beamline Stack**: Expanded Sellmeier database and prism/grating compressors.
 - **UI & Layout Optimizations**: Enhanced Material 3 grid ergonomics, constants reference sheet, and decade steppers.

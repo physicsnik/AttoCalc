@@ -67,6 +67,8 @@ The main screen presents **14 primary tool cards** in a responsive grid layout. 
 ## 💡 Workflow & Mobile Ergonomics
 
 - **Cross-Tab Laser Workflow**: Sync wavelength ($\lambda_0$) and pulse duration ($\tau_0$) globally across all calculators, or push beam parameters ($I_0, \lambda_0, \tau_0, z_R$) directly from **Beam & Focus** into **Strong Field**, **B-Integral**, and **Attosecond Science**.
+- **Side-by-Side Beamline Comparison**: Contrast two laser beamline setups (Setup A vs Setup B) side-by-side with an interactive comparison matrix ($\lambda_0, \tau_0, T_{\text{opt}}, I_0, E_0, U_p, \gamma, E_{\text{cutoff}}$) and ratio badges.
+- **Custom Target Species & Materials**: Define and save custom atomic/molecular gases ($I_p$, cross-section, dispersion) and custom Sellmeier optical materials ($B_i, C_i$) that automatically merge into tab dropdown menus.
 - **Saved Experiment Presets**: Save and reload lab setups locally with built-in presets for Ti:Sa 800 nm Ar HHG, Yb 1030 nm Ne, and Mid-IR 1800 nm He.
 - **AMO Physical Constants Sheet**: One-tap modal sheet for fundamental SI and atomic-unit constants ($E_h, a_0, \tau_{\text{a.u.}}, E_{\text{a.u.}}, I_{\text{a.u.}}, hc, c, h, m_e, e, \varepsilon_0, k_B, N_A$) with instant copy.
 - **Exporting Options**: Export calculation summaries as Markdown or **LaTeX tables**, save trace plots as PNG images, export numerical simulation series as CSV files, and utilize `÷10` / `×10` decade steppers for swift scientific-notation adjustments.

@@ -486,7 +486,8 @@ fun AttosecondScienceTab(
         if (selectedSectionIndex == 2) {
             Text("Gas Jet & HHG Phase-Matching", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
 
-            val gasTarget = StrongFieldPhysics.hhgGasTargets.getOrElse(selectedHhgTargetIdx) { StrongFieldPhysics.hhgGasTargets[2] }
+            val hhgTargets = sessionState.allHhgGasTargets()
+            val gasTarget = hhgTargets.getOrElse(selectedHhgTargetIdx) { hhgTargets.firstOrNull() ?: StrongFieldPhysics.hhgGasTargets[2] }
             ExposedDropdownMenuBox(expanded = hhgTargetExpanded, onExpandedChange = { hhgTargetExpanded = !hhgTargetExpanded }) {
                 OutlinedTextField(
                     value = gasTarget.name,
@@ -499,7 +500,7 @@ fun AttosecondScienceTab(
                         .fillMaxWidth()
                 )
                 ExposedDropdownMenu(expanded = hhgTargetExpanded, onDismissRequest = { hhgTargetExpanded = false }) {
-                    StrongFieldPhysics.hhgGasTargets.forEachIndexed { idx, g ->
+                    hhgTargets.forEachIndexed { idx, g ->
                         DropdownMenuItem(text = { Text("${g.name} (σ≈${g.typicalCrossSectionMb} Mb)") }, onClick = {
                             selectedHhgTargetIdx = idx
                             hhgTargetExpanded = false

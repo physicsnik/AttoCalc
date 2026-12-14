@@ -12,20 +12,6 @@ import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.WbSunny
-import androidx.compose.material.icons.filled.Bolt
-import androidx.compose.material.icons.filled.Waves
-import androidx.compose.material.icons.filled.BubbleChart
-import androidx.compose.material.icons.filled.FilterAlt
-import androidx.compose.material.icons.filled.LocalFireDepartment
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.filled.WbIncandescent
-import androidx.compose.material.icons.filled.CenterFocusStrong
-import androidx.compose.material.icons.automirrored.filled.CompareArrows
-import androidx.compose.material.icons.filled.Loop
-import androidx.compose.material.icons.filled.Polyline
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -43,7 +29,10 @@ import com.xx.attocalc.ui.components.AdBannerBar
 import com.xx.attocalc.ui.components.AllToolsDashboard
 import com.xx.attocalc.ui.components.AmoConstantsBottomSheet
 import com.xx.attocalc.ui.components.CalculatorTabInfo
+import com.xx.attocalc.ui.components.CompareBeamlinesBottomSheet
 import com.xx.attocalc.ui.components.ExperimentPresetsBottomSheet
+import com.xx.attocalc.ui.components.ManageCustomSpeciesBottomSheet
+import androidx.compose.material.icons.automirrored.filled.CompareArrows
 import com.xx.attocalc.ui.tabs.*
 import com.xx.attocalc.ui.theme.AppThemeMode
 import com.xx.attocalc.ui.theme.StrongFieldTheme
@@ -139,6 +128,8 @@ private fun CalculatorHome(
     var showingExitConfirmation by rememberSaveable { mutableStateOf(false) }
     var showingConstantsSheet by remember { mutableStateOf(false) }
     var showingPresetsSheet by remember { mutableStateOf(false) }
+    var showingCompareSheet by remember { mutableStateOf(false) }
+    var showingCustomSpeciesSheet by remember { mutableStateOf(false) }
 
     val tabs = remember {
         listOf(
@@ -147,50 +138,45 @@ private fun CalculatorHome(
                 "Attosecond streaking calculator",
                 "Streaking parameters and delay-energy trace",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 1,
-                icon = Icons.Default.Bolt
+                attosecondSectionIndex = 1
             ),
             CalculatorTabInfo(
                 "RABBITT",
                 "RABBITT calculator",
                 "Sidebands, phase and delay trace",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 0,
-                icon = Icons.Default.Waves
+                attosecondSectionIndex = 0
             ),
             CalculatorTabInfo(
                 "HHG Phase matching",
                 "HHG phase matching calculator",
                 "HHG absorption, coherence & ionization",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 2,
-                icon = Icons.Default.BubbleChart
+                attosecondSectionIndex = 2
             ),
             CalculatorTabInfo(
                 "Filter Transmission",
                 "XUV filter transmission calculator",
                 "Filter transmission and HHG comb",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 4,
-                icon = Icons.Default.FilterAlt
+                attosecondSectionIndex = 4
             ),
-            CalculatorTabInfo("Strong Field", "Strong field calculator", "Up, Keldysh, cutoff, BSI & ADK", AttoCalcSessionState.TAB_STRONG_FIELD, icon = Icons.Default.LocalFireDepartment),
-            CalculatorTabInfo("Spectrometers", "Spectrometer calibration calculator", "eTOF, VMI & XUV grating", AttoCalcSessionState.TAB_SPECTROMETER, icon = Icons.AutoMirrored.Filled.ShowChart),
+            CalculatorTabInfo("Strong Field", "Strong field calculator", "Up, Keldysh, cutoff, BSI & ADK", AttoCalcSessionState.TAB_STRONG_FIELD),
+            CalculatorTabInfo("Spectrometers", "Spectrometer calibration calculator", "eTOF, VMI & XUV grating", AttoCalcSessionState.TAB_SPECTROMETER),
             CalculatorTabInfo(
                 "Energy ↔ Photons",
                 "XUV energy and photon converter",
                 "XUV pulse energy and photon count",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 3,
-                icon = Icons.Default.WbIncandescent
+                attosecondSectionIndex = 3
             ),
-            CalculatorTabInfo("Beam & Focus", "Beam and focus calculator", "Waist, focus, caustic & a₀", AttoCalcSessionState.TAB_BEAM_FOCUS, icon = Icons.Default.CenterFocusStrong),
-            CalculatorTabInfo("Transform Limit", "Transform limit calculator", "Pulse duration ↔ bandwidth", AttoCalcSessionState.TAB_TRANSFORM_LIMIT, icon = Icons.AutoMirrored.Filled.CompareArrows),
-            CalculatorTabInfo("Optical Cycles", "Optical cycle calculator", "Wavelength, period & pulse cycles", AttoCalcSessionState.TAB_OPTICAL_CYCLE, icon = Icons.Default.Loop),
-            CalculatorTabInfo("Dispersion", "Dispersion calculator", "GDD/TOD, Sellmeier, gratings & prisms", AttoCalcSessionState.TAB_DISPERSION, icon = Icons.Default.Polyline),
-            CalculatorTabInfo("Pump-Probe", "Pump-probe calculator", "Delay stage & optical path", AttoCalcSessionState.TAB_PUMP_PROBE, icon = Icons.Default.Schedule),
-            CalculatorTabInfo("B-Integral", "B-integral calculator", "Nonlinear phase & critical power", AttoCalcSessionState.TAB_B_INTEGRAL, icon = Icons.AutoMirrored.Filled.TrendingUp),
-            CalculatorTabInfo("Unit Converter", "Unit converter", "SI & atomic units", AttoCalcSessionState.TAB_UNIT_CONVERTER, icon = Icons.Default.SwapVert),
+            CalculatorTabInfo("Beam & Focus", "Beam and focus calculator", "Waist, focus, caustic & a₀", AttoCalcSessionState.TAB_BEAM_FOCUS),
+            CalculatorTabInfo("Transform Limit", "Transform limit calculator", "Pulse duration ↔ bandwidth", AttoCalcSessionState.TAB_TRANSFORM_LIMIT),
+            CalculatorTabInfo("Optical Cycles", "Optical cycle calculator", "Wavelength, period & pulse cycles", AttoCalcSessionState.TAB_OPTICAL_CYCLE),
+            CalculatorTabInfo("Dispersion", "Dispersion calculator", "GDD/TOD, Sellmeier, gratings & prisms", AttoCalcSessionState.TAB_DISPERSION),
+            CalculatorTabInfo("Pump-Probe", "Pump-probe calculator", "Delay stage & optical path", AttoCalcSessionState.TAB_PUMP_PROBE),
+            CalculatorTabInfo("B-Integral", "B-integral calculator", "Nonlinear phase & critical power", AttoCalcSessionState.TAB_B_INTEGRAL),
+            CalculatorTabInfo("Unit Converter", "Unit converter", "SI & atomic units", AttoCalcSessionState.TAB_UNIT_CONVERTER),
         )
     }
 
@@ -243,6 +229,14 @@ private fun CalculatorHome(
                     },
                     actions = {
                         if (!showingSettings) {
+                            IconButton(
+                                onClick = { showingCompareSheet = true },
+                                modifier = Modifier.semantics {
+                                    contentDescription = "Compare laser beamline setups"
+                                }
+                            ) {
+                                Icon(Icons.AutoMirrored.Filled.CompareArrows, contentDescription = null)
+                            }
                             IconButton(
                                 onClick = { showingPresetsSheet = true },
                                 modifier = Modifier.semantics {
@@ -353,7 +347,17 @@ private fun CalculatorHome(
         AmoConstantsBottomSheet(onDismiss = { showingConstantsSheet = false })
     }
     if (showingPresetsSheet) {
-        ExperimentPresetsBottomSheet(sessionState = sessionState, onDismiss = { showingPresetsSheet = false })
+        ExperimentPresetsBottomSheet(
+            sessionState = sessionState,
+            onDismiss = { showingPresetsSheet = false },
+            onOpenCustomSpecies = { showingCustomSpeciesSheet = true }
+        )
+    }
+    if (showingCompareSheet) {
+        CompareBeamlinesBottomSheet(sessionState = sessionState, onDismiss = { showingCompareSheet = false })
+    }
+    if (showingCustomSpeciesSheet) {
+        ManageCustomSpeciesBottomSheet(sessionState = sessionState, onDismiss = { showingCustomSpeciesSheet = false })
     }
     if (showingExitConfirmation) {
         AlertDialog(

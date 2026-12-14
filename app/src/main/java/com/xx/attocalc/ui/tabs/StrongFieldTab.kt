@@ -72,7 +72,7 @@ fun StrongFieldTab(sessionState: AttoCalcSessionState) {
                     .fillMaxWidth()
             )
             ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                for ((name, ipEv) in presets) {
+                for ((name, ipEv) in sessionState.allGasPresets()) {
                     DropdownMenuItem(text = { Text(name) }, onClick = {
                         sessionState.sfSelectedPreset = name
                         if (ipEv.isFinite()) sessionState.sfIonizationPotential = format(ipEv, 3)
