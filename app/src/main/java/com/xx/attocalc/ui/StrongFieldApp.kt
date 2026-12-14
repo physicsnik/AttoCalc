@@ -138,45 +138,50 @@ private fun CalculatorHome(
                 "Attosecond streaking calculator",
                 "Streaking parameters and delay-energy trace",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 1
+                attosecondSectionIndex = 1,
+                shortTitle = "Streaking"
             ),
             CalculatorTabInfo(
                 "RABBITT",
                 "RABBITT calculator",
                 "Sidebands, phase and delay trace",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 0
+                attosecondSectionIndex = 0,
+                shortTitle = "RABBITT"
             ),
             CalculatorTabInfo(
                 "HHG Phase matching",
                 "HHG phase matching calculator",
                 "HHG absorption, coherence & ionization",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 2
+                attosecondSectionIndex = 2,
+                shortTitle = "Phase matching"
             ),
             CalculatorTabInfo(
                 "Filter Transmission",
                 "XUV filter transmission calculator",
                 "Filter transmission and HHG comb",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 4
+                attosecondSectionIndex = 4,
+                shortTitle = "Filter"
             ),
-            CalculatorTabInfo("Strong Field", "Strong field calculator", "Up, Keldysh, cutoff, BSI & ADK", AttoCalcSessionState.TAB_STRONG_FIELD),
-            CalculatorTabInfo("Spectrometers", "Spectrometer calibration calculator", "eTOF, VMI & XUV grating", AttoCalcSessionState.TAB_SPECTROMETER),
+            CalculatorTabInfo("Strong Field", "Strong field calculator", "Up, Keldysh, cutoff, BSI & ADK", AttoCalcSessionState.TAB_STRONG_FIELD, shortTitle = "Strong Field"),
+            CalculatorTabInfo("Spectrometers", "Spectrometer calibration calculator", "eTOF, VMI & XUV grating", AttoCalcSessionState.TAB_SPECTROMETER, shortTitle = "Spectrometers"),
             CalculatorTabInfo(
                 "Energy ↔ Photons",
                 "XUV energy and photon converter",
                 "XUV pulse energy and photon count",
                 AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE,
-                attosecondSectionIndex = 3
+                attosecondSectionIndex = 3,
+                shortTitle = "Photons"
             ),
-            CalculatorTabInfo("Beam & Focus", "Beam and focus calculator", "Waist, focus, caustic & a₀", AttoCalcSessionState.TAB_BEAM_FOCUS),
-            CalculatorTabInfo("Transform Limit", "Transform limit calculator", "Pulse duration ↔ bandwidth", AttoCalcSessionState.TAB_TRANSFORM_LIMIT),
-            CalculatorTabInfo("Optical Cycles", "Optical cycle calculator", "Wavelength, period & pulse cycles", AttoCalcSessionState.TAB_OPTICAL_CYCLE),
-            CalculatorTabInfo("Dispersion", "Dispersion calculator", "GDD/TOD, Sellmeier, gratings & prisms", AttoCalcSessionState.TAB_DISPERSION),
-            CalculatorTabInfo("Pump-Probe", "Pump-probe calculator", "Delay stage & optical path", AttoCalcSessionState.TAB_PUMP_PROBE),
-            CalculatorTabInfo("B-Integral", "B-integral calculator", "Nonlinear phase & critical power", AttoCalcSessionState.TAB_B_INTEGRAL),
-            CalculatorTabInfo("Unit Converter", "Unit converter", "SI & atomic units", AttoCalcSessionState.TAB_UNIT_CONVERTER),
+            CalculatorTabInfo("Beam & Focus", "Beam and focus calculator", "Waist, focus, caustic & a₀", AttoCalcSessionState.TAB_BEAM_FOCUS, shortTitle = "Beam & Focus"),
+            CalculatorTabInfo("Transform Limit", "Transform limit calculator", "Pulse duration ↔ bandwidth", AttoCalcSessionState.TAB_TRANSFORM_LIMIT, shortTitle = "Transform Limit"),
+            CalculatorTabInfo("Optical Cycles", "Optical cycle calculator", "Wavelength, period & pulse cycles", AttoCalcSessionState.TAB_OPTICAL_CYCLE, shortTitle = "Optical Cycles"),
+            CalculatorTabInfo("Dispersion", "Dispersion calculator", "GDD/TOD, Sellmeier, gratings & prisms", AttoCalcSessionState.TAB_DISPERSION, shortTitle = "Dispersion"),
+            CalculatorTabInfo("Pump-Probe", "Pump-probe calculator", "Delay stage & optical path", AttoCalcSessionState.TAB_PUMP_PROBE, shortTitle = "Pump-Probe"),
+            CalculatorTabInfo("B-Integral", "B-integral calculator", "Nonlinear phase & critical power", AttoCalcSessionState.TAB_B_INTEGRAL, shortTitle = "B-Integral"),
+            CalculatorTabInfo("Unit Converter", "Unit converter", "SI & atomic units", AttoCalcSessionState.TAB_UNIT_CONVERTER, shortTitle = "Unit Converter"),
         )
     }
 
@@ -205,7 +210,7 @@ private fun CalculatorHome(
                                     it.calculatorIndex == activeIndex &&
                                         (activeIndex != AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE ||
                                             it.attosecondSectionIndex == selectedAttosecondSection)
-                                }?.title ?: "Attosecond Science"
+                                }?.shortTitle ?: "Attosecond Science"
                             } ?: stringResource(R.string.app_name)
                         )
                     },

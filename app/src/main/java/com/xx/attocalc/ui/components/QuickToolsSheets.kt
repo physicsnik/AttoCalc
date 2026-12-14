@@ -34,6 +34,7 @@ data class CalculatorTabInfo(
     val subtitle: String,
     val calculatorIndex: Int,
     val attosecondSectionIndex: Int? = null,
+    val shortTitle: String = title,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
