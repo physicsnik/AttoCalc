@@ -40,12 +40,11 @@
 
 ---
 
-## 🎁 Release Notes / What's New (v1.0.45)
+## 🎁 Release Notes / What's New (v1.0.47)
 
+- **Production Release**: Final production release with live AdMob integration.
+- **Interactive Plot Tooltips & Crosshairs**: Touch and drag crosshair tracking across 2D RABBITT/Streaking spectrograms, ADK yield, and beam caustics.
+- **Lab-Grade OLED Dark Mode**: Refined high-contrast dark theme with neon cyan and atto gold accents.
+- **Enhanced Unit Converter**: Added THz frequency conversion, optical cycle calculation (fs), and MV/cm electric field units.
 - **Side-by-Side Laser Beamline Comparison**: Contrast two laser setups side-by-side with ratio matrix badges ($\lambda_0, \tau_0, I_0, U_p, \gamma, E_{\text{cutoff}}$).
 - **Custom Species & Sellmeier Materials Manager**: Save custom target gas species ($I_p$) and custom optical materials ($B_i, C_i$) that integrate into calculator dropdowns.
-- **Attosecond Streaking & RABBITT Simulators**: Added 2D delay–energy trace simulation, photoelectron spectra, and PNG/CSV trace export.
-- **Gas Jet & HHG Phase Matching**: Added density, absorption length, coherence length, critical plasma ionization, and log-scaled pressure diagnostic plots.
-- **Optical Cycle Calculator**: Fast conversions between wavelength, optical period, pulse duration, and cycle count.
-- **ADK Ionization Yield Plot**: Interactive time-resolved ADK yield envelope plot $\eta(t)$.
-- **UI & Layout Optimizations**: Enhanced Material 3 grid ergonomics, constants reference sheet, and decade steppers.
