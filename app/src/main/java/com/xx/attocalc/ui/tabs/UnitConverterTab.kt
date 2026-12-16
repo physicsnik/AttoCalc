@@ -30,9 +30,9 @@ fun UnitConverterTab() {
     var inputValue by rememberSaveable { mutableStateOf("1.0") }
 
     val categoryUnits = when (selectedCategory) {
-        0 -> listOf("eV", "Hartree (a.u.)", "Joules (J)", "Wavelength (nm)", "Wavenumber (cm⁻¹)", "Frequency (Hz)", "Temperature (K)")
+        0 -> listOf("eV", "Hartree (a.u.)", "Joules (J)", "Wavelength (nm)", "Wavenumber (cm⁻¹)", "Frequency (THz)", "Temperature (K)")
         1 -> listOf("W/cm²", "W/m²", "Atomic Units (a.u.)")
-        2 -> listOf("V/m", "V/cm", "Atomic Units (a.u.)")
+        2 -> listOf("V/m", "V/cm", "MV/cm", "Atomic Units (a.u.)")
         3 -> listOf("Attoseconds (as)", "Femtoseconds (fs)", "Picoseconds (ps)", "Atomic Units (a.u.)")
         4 -> listOf("Nanometers (nm)", "Micrometers (µm)", "Ångströms (Å)", "Bohr radius a₀ (a.u.)")
         5 -> listOf("J/cm²", "J/m²", "mJ/cm²")
@@ -136,16 +136,20 @@ private fun calculateConversions(categoryIndex: Int, valIn: Double, unitIdx: Int
                 2 -> valIn / StrongFieldPhysics.EV_TO_J
                 3 -> StrongFieldPhysics.HC_EV_NM / valIn
                 4 -> valIn / StrongFieldPhysics.EV_TO_WAVENUMBER_CM
-                5 -> valIn * StrongFieldPhysics.PLANCK_EV_S
+                5 -> (valIn * 1e12) * StrongFieldPhysics.PLANCK_EV_S
                 else -> valIn / StrongFieldPhysics.EV_TO_KELVIN
             }
+            val hz = StrongFieldPhysics.frequencyHzFromEv(ev)
+            val thz = hz / 1e12
+            val opticalCycleFs = if (thz > 0.0) 1000.0 / thz else 0.0
             listOf(
                 "eV" to format(ev, 5),
                 "Hartree (a.u.)" to format(ev / StrongFieldPhysics.HARTREE_EV, 6),
                 "Joules (J)" to sci(ev * StrongFieldPhysics.EV_TO_J),
                 "Wavelength (nm)" to format(StrongFieldPhysics.HC_EV_NM / ev, 4),
                 "Wavenumber (cm⁻¹)" to format(ev * StrongFieldPhysics.EV_TO_WAVENUMBER_CM, 2),
-                "Frequency (Hz)" to sci(StrongFieldPhysics.frequencyHzFromEv(ev)),
+                "Frequency (THz)" to sci(thz),
+                "Optical cycle (fs)" to format(opticalCycleFs, 4),
                 "Temperature (K)" to format(ev * StrongFieldPhysics.EV_TO_KELVIN, 2)
             )
         }
@@ -165,11 +169,13 @@ private fun calculateConversions(categoryIndex: Int, valIn: Double, unitIdx: Int
             val vm = when (unitIdx) {
                 0 -> valIn
                 1 -> valIn * 100.0
+                2 -> valIn * 1e8
                 else -> valIn * StrongFieldPhysics.AU_FIELD_VM
             }
             listOf(
                 "V/m" to sci(vm),
                 "V/cm" to sci(vm / 100.0),
+                "MV/cm" to sci(vm / 1e8),
                 "Atomic Units (a.u.)" to format(vm / StrongFieldPhysics.AU_FIELD_VM, 6)
             )
         }
