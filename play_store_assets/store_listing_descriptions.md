@@ -10,6 +10,14 @@
 
 ---
 
+## 🌐 Store Listing URLs (Google Play Console)
+- **App Website**: `https://physicsnik.github.io/AttoCalc/`
+- **Privacy Policy URL**: `https://physicsnik.github.io/AttoCalc/privacy.html`
+- **Terms of Service URL**: `https://physicsnik.github.io/AttoCalc/terms.html`
+- **Developer Support Email**: `physicsnik@gmail.com`
+
+---
+
 ## 📄 Full Description (Max 4000 characters)
 
 **AttoCalc** is a comprehensive, 100% offline Android calculator and scientific toolkit built for researchers, optical engineers, and students in **Atomic, Molecular, and Optical (AMO) Physics, Strong-Field Laser Science, and Attosecond Science**.

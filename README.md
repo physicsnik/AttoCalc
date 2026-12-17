@@ -103,6 +103,7 @@ The main screen presents **14 primary tool cards** in a responsive grid layout. 
 
 ## 📜 Legal & Support
 
-- [Privacy Policy](privacy.html)
-- [Terms of Service](terms.html)
-- Contact & Feedback: [physicsnik@gmail.com](mailto:physicsnik@gmail.com)
+- **App Website**: [https://physicsnik.github.io/AttoCalc/](https://physicsnik.github.io/AttoCalc/)
+- **Privacy Policy**: [https://physicsnik.github.io/AttoCalc/privacy.html](https://physicsnik.github.io/AttoCalc/privacy.html)
+- **Terms of Service**: [https://physicsnik.github.io/AttoCalc/terms.html](https://physicsnik.github.io/AttoCalc/terms.html)
+- **Contact & Feedback**: [physicsnik@gmail.com](mailto:physicsnik@gmail.com)

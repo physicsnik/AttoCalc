@@ -126,6 +126,26 @@ fun SettingsScreen(
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.send_feedback))
         }
+
+        HorizontalDivider()
+
+        Text("Legal & Privacy", style = MaterialTheme.typography.titleMedium)
+        OutlinedButton(
+            onClick = { openUrl(context, "https://physicsnik.github.io/AttoCalc/privacy.html") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            Text("Privacy Policy")
+        }
+        OutlinedButton(
+            onClick = { openUrl(context, "https://physicsnik.github.io/AttoCalc/terms.html") },
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            Text("Terms of Service")
+        }
     }
 }
 
@@ -212,5 +232,14 @@ private fun sendFeedback(context: Context) {
         context.startActivity(emailIntent)
     } catch (exception: ActivityNotFoundException) {
         Toast.makeText(context, R.string.email_unavailable, Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun openUrl(context: Context, url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+    try {
+        context.startActivity(intent)
+    } catch (e: Exception) {
+        Toast.makeText(context, "Unable to open link", Toast.LENGTH_SHORT).show()
     }
 }
