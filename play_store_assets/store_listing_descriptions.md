@@ -50,6 +50,19 @@
 
 ## 🎁 Release Notes / What's New (v1.0.47)
 
+### 📌 Compact Play Console Release Note (Copy-Paste Ready)
+```text
+Welcome to the first official production release of AttoCalc!
+✨ What's New:
+• Interactive plot touch crosshairs & floating tooltips
+• Lab-grade OLED dark mode & global laser status bar
+• Side-by-Side laser beamline comparison tool
+• Custom gas target & Sellmeier material database manager
+• Enhanced unit converter (THz, optical cycles in fs, MV/cm)
+• 14 offline AMO physics calculators with AdMob support
+```
+
+### Detailed Release Notes
 - **Production Release**: Official production release featuring live AdMob integration and streamlined offline performance.
 - **Interactive Plot Tooltips & Crosshairs**: Touch and drag crosshair inspection with floating coordinate badges across 2D RABBITT & Attosecond Streaking spectrograms, ADK ionization yield envelopes $\eta(t)$, and Gaussian beam caustics $w(z)$.
 - **Lab-Grade OLED Dark Mode**: Refined high-contrast dark theme (`#030712` OLED black) with electric neon cyan and atto gold accents.
