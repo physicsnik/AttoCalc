@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttoCalc - AMO Laser Physics & Attosecond Science Calculator</title>
+    <meta name="description" content="AttoCalc is a comprehensive Android calculator and scientific toolkit for AMO physics, strong-field laser science, and attosecond science with 14 integrated calculators.">
+    <style>
+        :root {
+            --bg-color: #030712;
+            --surface-color: #0a1128;
+            --surface-variant: #131d38;
+            --primary: #00f0ff;
+            --secondary: #38bdf8;
+            --tertiary: #ffb703;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 60px;
+        }
+
+        a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* Header */
+        header {
+            padding: 32px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        /* Hero */
+        .hero {
+            padding: 80px 0 60px;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(0, 240, 255, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #38bdf8 50%, #00f0ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            max-width: 750px;
+            margin: 0 auto 36px;
+        }
+
+        .btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: #030712;
+            box-shadow: 0 4px 20px rgba(0, 240, 255, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 28px rgba(0, 240, 255, 0.45);
+            text-decoration: none;
+        }
+
+        .btn-secondary {
+            background: var(--surface-color);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Features Grid */
+        .features {
+            padding: 60px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            margin-bottom: 48px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 240, 255, 0.4);
+        }
+
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 16px;
+            display: inline-block;
+        }
+
+        .card h3 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Highlight List */
+        .highlights {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 60px 0;
+        }
+
+        .highlights h2 {
+            font-size: 1.8rem;
+            margin-bottom: 24px;
+            color: var(--primary);
+        }
+
+        .highlight-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            list-style: none;
+        }
+
+        .highlight-list li {
+            position: relative;
+            padding-left: 28px;
+            color: var(--text-main);
+            font-size: 1rem;
+        }
+
+        .highlight-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            top: 0;
+            color: var(--tertiary);
+            font-weight: bold;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 80px;
+            padding-top: 32px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        footer nav {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .hero h1 { font-size: 2.2rem; }
+            .hero p { font-size: 1rem; }
+            header { flex-direction: column; gap: 16px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="logo">
+                ⚡ Atto<span>Calc</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#features">Features</a>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html">Terms of Service</a>
+                <a href="https://github.com/physicsnik/AttoCalc" target="_blank">GitHub</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <div class="hero-badge">AMO & Attosecond Science Toolkit</div>
+            <h1>Precision Physics Calculations at Your Fingertips</h1>
+            <p>AttoCalc is a professional, 100% offline Android calculator built for researchers, laser engineers, and students in Atomic, Molecular, and Optical (AMO) Physics, Strong-Field Laser Science, and Attosecond Science.</p>
+            <div class="btn-group">
+                <a href="https://play.google.com/store/apps/details?id=com.xx.attocalc" class="btn btn-primary" target="_blank">
+                    <span>📱 Get on Google Play</span>
+                </a>
+                <a href="https://github.com/physicsnik/AttoCalc" class="btn btn-secondary" target="_blank">
+                    <span>⭐ View Source on GitHub</span>
+                </a>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <h2 class="section-title">14 Integrated Physics Calculators</h2>
+            <p class="section-subtitle">Designed with mobile ergonomics, cross-tab laser parameter synchronization, and OLED dark theme.</p>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon">🌀</div>
+                    <h3>Attosecond Streaking</h3>
+                    <p>Vector potential (A₀), max energy shift (ΔE), streaking speed (dE_k/dt), and 2D delay–energy trace simulation with PNG/CSV export.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">⏱️</div>
+                    <h3>RABBITT Simulator</h3>
+                    <p>Sideband photoelectron spectrum, phase-to-delay sensitivity (as/rad), and phase-controlled RABBITT trace heatmap simulator.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🔥</div>
+                    <h3>Strong Field & ADK Ionization</h3>
+                    <p>Ponderomotive energy (U_p), Keldysh parameter (γ) gauge, HHG semiclassical cutoff (I_p + 3.17 U_p), BSI threshold, and time-resolved ADK yield η(t) plot.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🧪</div>
+                    <h3>HHG Phase Matching & Gas Jet</h3>
+                    <p>Number density N(P,T), absorption length (L_abs), optimal medium length (3L_abs), coherence length (L_coh), and critical plasma ionization.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🛡️</div>
+                    <h3>Filter Transmission (10–120 eV)</h3>
+                    <p>Multi-element metal foil filter stack transmission spectra T(E) overlaying odd high-harmonic combs (Al, Zr, Ti, Sn, In, Mg, Si, C).</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🔍</div>
+                    <h3>Beam & Focus Caustic</h3>
+                    <p>Focal spot size, intensity, electric field, Rayleigh length (z_R), electron quiver amplitude, Gaussian caustic w(z) plot, and relativistic a₀ scaling.</p>
+
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">🌈</div>
+                    <h3>Dispersion & Compressor Stack</h3>
+                    <p>Multi-element GDD/TOD broadening, Treacy grating pair & Brewster prism compressors, and built-in Sellmeier database (Fused Silica, CaF2, N-BK7, SF10, SF11, MgF2, LiF, Sapphire, Air).</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">💡</div>
+                    <h3>XUV Photon Flux</h3>
+                    <p>Bidirectional conversion between XUV pulse energy and photon count, calculating photon flux (ph/s) and average power.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">📏</div>
+                    <h3>Universal Unit Converter</h3>
+                    <p>AMO SI ↔ Atomic Units (a.u.) converter across Energy, Frequency (THz), Field (MV/cm), Optical Cycle (fs), Intensity, Time, and Length.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="highlights">
+            <h2>🔬 Laboratory Workflow Highlights</h2>
+            <ul class="highlight-list">
+                <li>Interactive Plot Crosshairs & Touch Tooltips</li>
+                <li>Cross-Tab Global Laser Sync (λ₀, τ₀, I₀)</li>
+                <li>Side-by-Side Laser Beamline Parameter Comparison</li>
+                <li>Custom Target Gas & Sellmeier Material Manager</li>
+                <li>AMO Physical Constants Modal Reference Sheet</li>
+                <li>Export Results to Markdown & LaTeX Tables</li>
+                <li>100% Offline Capability with Zero Latency</li>
+                <li>OLED Near-Black High-Contrast Dark Theme</li>
+            </ul>
+        </section>
+
+        <footer>
+            <nav>
+                <a href="privacy.html">Privacy Policy</a>
+                <a href="terms.html">Terms of Service</a>
+                <a href="mailto:physicsnik@gmail.com">Contact Support</a>
+            </nav>
+            <p>&copy; 2026 AttoCalc by physicsnik. Built for the AMO & Attosecond Physics Community.</p>
+        </footer>
+    </div>
+
+</body>
+</html>
