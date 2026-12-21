@@ -48,12 +48,13 @@
 
 ---
 
-## 🎁 Release Notes / What's New (v1.0.47)
+## 🎁 Release Notes / What's New (v1.0.49)
 
 ### 📌 Compact Play Console Release Note (Copy-Paste Ready)
 ```text
-Welcome to the first official production release of AttoCalc!
-✨ What's New:
+AttoCalc Production Release v1.0.49:
+• Safe status bar & camera notch layout alignment
+• Larger, single-row dashboard card titles across all screens
 • Interactive plot touch crosshairs & floating tooltips
 • Lab-grade OLED dark mode & global laser status bar
 • Side-by-Side laser beamline comparison tool
@@ -63,10 +64,10 @@ Welcome to the first official production release of AttoCalc!
 ```
 
 ### Detailed Release Notes
-- **Production Release**: Official production release featuring live AdMob integration and streamlined offline performance.
-- **Interactive Plot Tooltips & Crosshairs**: Touch and drag crosshair inspection with floating coordinate badges across 2D RABBITT & Attosecond Streaking spectrograms, ADK ionization yield envelopes $\eta(t)$, and Gaussian beam caustics $w(z)$.
-- **Lab-Grade OLED Dark Mode**: Refined high-contrast dark theme (`#030712` OLED black) with electric neon cyan and atto gold accents.
-- **Global Laser Parameter Status Bar**: Collapsible quick-reference bar for at-a-glance visibility and one-tap synchronization of $\lambda_0, \tau_0, I_0$ across all calculators.
-- **Enhanced Unit Converter**: Added THz frequency conversion, optical cycle calculation in femtoseconds ($T_{\text{opt}}$), and MV/cm electric field units.
-- **Side-by-Side Laser Beamline Comparison**: Contrast two laser setups side-by-side with ratio matrix badges ($\lambda_0, \tau_0, I_0, U_p, \gamma, E_{\text{cutoff}}$) and one-tap loading.
-- **Custom Species & Sellmeier Materials Manager**: Save custom target gas species ($I_p$) and custom optical dispersion materials ($B_i, C_i$) that automatically merge into calculator dropdowns.
+- **Layout & Camera Notch Fixes**: Applied top status bar insets padding (`WindowInsetsSides.Top`) to eliminate ad banner and header overlaps with status bar and punch-hole camera cutouts on high-aspect-ratio devices (e.g., Samsung Galaxy S26 FE).
+- **Enlarged Dashboard Card Titles**: Scaled dashboard card titles to prominent bold text while maintaining single-row alignment across all screen widths.
+- **Interactive Plot Tooltips & Crosshairs**: Touch and drag crosshair tracking across 2D RABBITT/Streaking spectrograms, ADK yield, and beam caustics.
+- **Lab-Grade OLED Dark Mode**: Refined high-contrast dark theme with neon cyan and atto gold accents.
+- **Enhanced Unit Converter**: Added THz frequency conversion, optical cycle calculation (fs), and MV/cm electric field units.
+- **Side-by-Side Laser Beamline Comparison**: Contrast two laser setups side-by-side with ratio matrix badges ($\lambda_0, \tau_0, I_0, U_p, \gamma, E_{\text{cutoff}}$).
+- **Custom Species & Sellmeier Materials Manager**: Save custom target gas species ($I_p$) and custom optical materials ($B_i, C_i$) that integrate into calculator dropdowns.
