@@ -197,7 +197,11 @@ private fun CalculatorHome(
         }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .windowInsetsPadding(WindowInsets.statusBars)
+    ) {
         if (!showingSettings) AdBannerBar()
         Scaffold(
             topBar = {

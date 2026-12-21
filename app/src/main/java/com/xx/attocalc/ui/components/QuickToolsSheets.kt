@@ -779,7 +779,7 @@ private fun CalculatorToolCards(
                                 Text(
                                     tab.title,
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontSize = if (compactCards) 13.sp else 15.sp,
+                                    fontSize = if (compactCards) 14.sp else 18.sp,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
