@@ -54,8 +54,8 @@ android {
         applicationId = "com.xx.attocalc"
         minSdk = 26
         targetSdk = 36
-        versionCode = 54
-        versionName = "1.0.50"
+        versionCode = 55
+        versionName = "1.0.51"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -78,7 +78,7 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             }
             isMinifyEnabled = true
-            isShrinkResources = false
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
