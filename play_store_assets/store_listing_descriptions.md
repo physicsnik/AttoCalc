@@ -48,19 +48,19 @@
 
 ---
 
-## 🎁 Release Notes / What's New (v1.0.49)
+## 🎁 Release Notes / What's New (v1.0.50)
 
 ### 📌 Compact Play Console Release Note (Copy-Paste Ready)
 ```text
-AttoCalc Production Release v1.0.49:
+AttoCalc Production Release v1.0.50:
+• Hidden Easter egg: tap top bar title 5 times to toggle ads ON/OFF
+• Persistent ad preference storage across app restarts
 • Safe status bar & camera notch layout alignment
 • Larger, single-row dashboard card titles across all screens
 • Interactive plot touch crosshairs & floating tooltips
 • Lab-grade OLED dark mode & global laser status bar
 • Side-by-Side laser beamline comparison tool
 • Custom gas target & Sellmeier material database manager
-• Enhanced unit converter (THz, optical cycles in fs, MV/cm)
-• 14 offline AMO physics calculators with AdMob support
 ```
 
 ### Detailed Release Notes

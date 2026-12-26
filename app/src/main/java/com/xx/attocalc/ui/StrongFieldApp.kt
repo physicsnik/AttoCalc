@@ -4,6 +4,7 @@ import android.content.Context
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -198,26 +199,45 @@ private fun CalculatorHome(
         }
     }
 
+    var titleClickCount by remember { mutableIntStateOf(0) }
+    var lastTitleClickTime by remember { mutableLongStateOf(0L) }
+
     Column(
         Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
     ) {
-        if (!showingSettings) AdBannerBar()
+        if (!showingSettings && sessionState.adsEnabled) AdBannerBar()
         Scaffold(
             topBar = {
                 TopAppBar(
                     title = {
                         Text(
-                            if (showingSettings) stringResource(R.string.settings_title)
+                            text = if (showingSettings) stringResource(R.string.settings_title)
                             else selectedTab?.let { activeIndex ->
                                 tabs.firstOrNull {
                                     it.calculatorIndex == activeIndex &&
                                         (activeIndex != AttoCalcSessionState.TAB_ATTOSECOND_SCIENCE ||
                                             it.attosecondSectionIndex == selectedAttosecondSection)
                                 }?.shortTitle ?: "Attosecond Science"
-                            } ?: stringResource(R.string.app_name)
+                            } ?: stringResource(R.string.app_name),
+                            modifier = Modifier.clickable {
+                                val now = System.currentTimeMillis()
+                                if (now - lastTitleClickTime > 2500L) {
+                                    titleClickCount = 1
+                                } else {
+                                    titleClickCount++
+                                }
+                                lastTitleClickTime = now
+
+                                if (titleClickCount >= 5) {
+                                    titleClickCount = 0
+                                    val adsOn = sessionState.toggleAdsEnabled()
+                                    val msg = if (adsOn) "Ads enabled" else "Ads disabled"
+                                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                                }
+                            }
                         )
                     },
                     navigationIcon = {

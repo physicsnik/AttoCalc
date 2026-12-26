@@ -91,6 +91,19 @@ class AttoCalcSessionState(
     val customGases = mutableStateListOf<CustomGasPreset>()
     val customMaterials = mutableStateListOf<CustomMaterialPreset>()
 
+    // --- Ads Enabled State ---
+    var adsEnabled by mutableStateOf(preferences.getBoolean(KEY_ADS_ENABLED, true))
+        private set
+
+    fun toggleAdsEnabled(): Boolean {
+        val newState = !adsEnabled
+        adsEnabled = newState
+        runCatching {
+            preferences.edit().putBoolean(KEY_ADS_ENABLED, newState).apply()
+        }
+        return newState
+    }
+
     init {
         runCatching { loadPresets() }
         runCatching { loadCustomGases() }
@@ -389,6 +402,7 @@ class AttoCalcSessionState(
         private const val KEY_EXPERIMENT_PRESETS = "experiment_presets_v1"
         private const val KEY_CUSTOM_GASES = "custom_gases_v1"
         private const val KEY_CUSTOM_MATERIALS = "custom_materials_v1"
+        private const val KEY_ADS_ENABLED = "ads_enabled_v1"
 
         const val TAB_STRONG_FIELD = 0
         const val TAB_DISPERSION = 1
